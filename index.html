@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kas RT/RW Online - Transparansi Warga</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
+    body { background: #f8fafc; color: #1e293b; padding-bottom: 48px; }
+    header { background: #047857; color: #fff; padding: 18px 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .container { max-width: 720px; margin: 0 auto; }
+    .header-flex { display: flex; justify-content: space-between; align-items: center; }
+    h1 { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 12px; color: #d1fae5; margin-top: 2px; }
+    .btn-login { background: #065f46; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    main { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: #fff; padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .label { font-size: 12px; color: #64748b; }
+    .angka { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .text-blue { color: #2563eb; }
+    .text-red { color: #e11d48; }
+    .hidden { display: none !important; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-top: 8px; background: #fff; }
+    .btn-primary { width: 100%; background: #047857; color: #fff; border: none; padding: 11px; border-radius: 8px; font-size: 14px; font-weight: 600; margin-top: 12px; cursor: pointer; }
+    .admin-box { background: #ecfdf5; border-color: #a7f3d0; }
+    .list-header { padding: 14px 16px; border-bottom: 1px solid #e2e8f0; font-weight: 600; font-size: 14px; }
+    .item { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; }
+    .item-title { font-weight: 600; font-size: 14px; }
+    .item-meta { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .btn-hapus { background: none; border: none; color: #e11d48; font-size: 12px; margin-left: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container header-flex">
+      <div>
+        <h1>Laporan Kas RT 05 / RW 02</h1>
+        <p class="subtitle">Transparansi Keuangan Warga Real-Time</p>
+      </div>
+      <div id="authArea">
+        <button onclick="toggleLogin()" class="btn-login">🔒 Login Pengurus</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <form id="loginBox" onsubmit="handleLogin(event)" class="card hidden">
+      <h2 style="font-size: 14px; margin-bottom: 4px;">Masuk Khusus Bendahara & Ketua</h2>
+      <input type="email" id="email" placeholder="Email Pengurus" required />
+      <input type="password" id="password" placeholder="Kata Sandi" required />
+      <button type="submit" id="btnMasuk" class="btn-primary">Masuk</button>
+    </form>
+
+    <div class="grid-3">
+      <div class="card">
+        <p class="label">💰 Saldo Kas Saat Ini</p>
+        <p id="saldoAkhir" class="angka">Rp 0</p>
+      </div>
+      <div class="card">
+        <p class="label">📈 Total Pemasukan</p>
+        <p id="totalMasuk" class="angka text-blue">Rp 0</p>
+      </div>
+      <div class="card">
+        <p class="label">📉 Total Pengeluaran</p>
+        <p id="totalKeluar" class="angka text-red">Rp 0</p>
+      </div>
+    </div>
+
+    <form id="adminForm" onsubmit="tambahTransaksi(event)" class="card admin-box hidden">
+      <h2 style="font-size: 14px; color: #065f46;">➕ Catat Transaksi Kas Baru</h2>
+      <select id="jenis">
+        <option value="pemasukan">Pemasukan (+)</option>
+        <option value="pengeluaran">Pengeluaran (-)</option>
+      </select>
+      <input type="text" id="judul" placeholder="Keterangan (misal: Iuran Blok A1)" required />
+      <input type="number" id="nominal" placeholder="Nominal (contoh: 50000)" required />
+      <select id="kategori">
+        <option value="Iuran Warga">Kategori: Iuran Warga</option>
+        <option value="Kebersihan & Sampah">Kategori: Kebersihan & Sampah</option>
+        <option value="Keamanan">Kategori: Keamanan</option>
+        <option value="Perbaikan Fasilitas">Kategori: Perbaikan Fasilitas</option>
+        <option value="Lainnya">Kategori: Lainnya</option>
+      </select>
+      <button type="submit" id="btnSimpan" class="btn-primary">Simpan ke Buku Kas</button>
+    </form>
+
+    <div class="card" style="padding: 0; overflow: hidden;">
+      <div class="list-header">Riwayat Mutasi Kas</div>
+      <div id="listTransaksi">
+        <p style="padding: 24px; text-align: center; color: #94a3b8; font-size: 14px;">Memuat data...</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_X1SZgRTSVjri36d6Q9gR9w_fV1EqLZp';
+
+    let accessToken = localStorage.getItem('rt_token') || null;
+    let userId = localStorage.getItem('rt_uid') || null;
+    let isAdmin = false;
+
+    const formatRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
+
+    function toggleLogin() {
+      document.getElementById('loginBox').classList.toggle('hidden');
+    }
+
+    async function cekSesi() {
+      if (accessToken && userId) {
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${userId}&select=role`, {
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Authorization': `Bearer ${accessToken}`
+            }
+          });
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0 && (data[0].role === 'ketua' || data[0].role === 'bendahara')) {
+            isAdmin = true;
+            document.getElementById('adminForm').classList.remove('hidden');
+            document.getElementById('authArea').innerHTML = `
+              <button onclick="handleLogout()" class="btn-login">
+                ${data[0].role.toUpperCase()} • Keluar
+              </button>`;
+          } else {
+            handleLogout(false);
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+      muatData();
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnMasuk');
+      btn.innerText = 'Memproses...';
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            email: document.getElementById('email').value,
+            password: document.getElementById('password').value
+          })
+        });
+        const result = await res.json();
+        if (!res.ok) {
+          alert('Login gagal: ' + (result.error_description || result.msg || 'Periksa email/sandi'));
+        } else {
+          accessToken = result.access_token;
+          userId = result.user.id;
+          localStorage.setItem('rt_token', accessToken);
+          localStorage.setItem('rt_uid', userId);
+          document.getElementById('loginBox').classList.add('hidden');
+          await cekSesi();
+        }
+      } catch (err) {
+        alert('Gagal terhubung ke server: ' + err.message);
+      }
+      btn.innerText = 'Masuk';
+    }
+
+    function handleLogout(reload = true) {
+      localStorage.removeItem('rt_token');
+      localStorage.removeItem('rt_uid');
+      if (reload) location.reload();
+    }
+
+    async function muatData() {
+      const list = document.getElementById('listTransaksi');
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/transactions?select=*&order=created_at.desc`, {
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${accessToken || SUPABASE_KEY}`
+          }
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          list.innerHTML = `<p style="padding: 24px; text-align: center; color: #e11d48; font-size: 13px;">Error: ${data.message || 'Gagal mengambil data'}</p>`;
+          return;
+        }
+        if (!data || data.length === 0) {
+          list.innerHTML = '<p style="padding: 24px; text-align: center; color: #94a3b8; font-size: 14px;">Belum ada catatan kas.</p>';
+          document.getElementById('totalMasuk').innerText = 'Rp 0';
+          document.getElementById('totalKeluar').innerText = 'Rp 0';
+          document.getElementById('saldoAkhir').innerText = 'Rp 0';
+          return;
+        }
+
+        let masuk = 0, keluar = 0;
+        list.innerHTML = data.map(item => {
+          if (item.type === 'pemasukan') masuk += Number(item.amount);
+          else keluar += Number(item.amount);
+
+          const tgl = new Date(item.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+          const tombolHapus = isAdmin ? `<button onclick="hapusData('${item.id}')" class="btn-hapus">Hapus</button>` : '';
+
+          return `
+            <div class="item">
+              <div>
+                <p class="item-title">${item.title}</p>
+                <p class="item-meta">${tgl} • ${item.category}</p>
+              </div>
+              <div style="text-align: right;">
+                <span style="font-weight: 600; font-size: 14px;" class="${item.type === 'pemasukan' ? 'text-blue' : 'text-red'}">
+                  ${item.type === 'pemasukan' ? '+' : '-'} ${formatRp(item.amount)}
+                </span>
+                ${tombolHapus}
+              </div>
+            </div>`;
+        }).join('');
+
+        document.getElementById('totalMasuk').innerText = formatRp(masuk);
+document.getElementById('totalKeluar').innerText = formatRp(keluar);
+document.getElementById('saldoAkhir').innerText = formatRp(masuk - keluar);
+} catch (err) {
+list.innerHTML = <p style="padding: 24px; text-align: center; color: #e11d48; font-size: 13px;">Koneksi gagal: ${err.message}</p>;
+}
+}
+async function tambahTransaksi(e) {
+e.preventDefault();
+const btn = document.getElementById('btnSimpan');
+btn.innerText = 'Menyimpan...';
+try {
+const res = await fetch(${SUPABASE_URL}/rest/v1/transactions, {
+method: 'POST',
+headers: {
+'apikey': SUPABASE_KEY,
+'Authorization': Bearer ${accessToken},
+'Content-Type': 'application/json',
+'Prefer': 'return=minimal'
+},
+body: JSON.stringify({
+rt_slug: 'rt-05-rw-02',
+title: document.getElementById('judul').value,
+type: document.getElementById('jenis').value,
+amount: Number(document.getElementById('nominal').value),
+category: document.getElementById('kategori').value,
+recorded_by: userId
+})
+});
+if (!res.ok) {
+const err = await res.json();
+alert('Gagal menyimpan: ' + (err.message || 'Akses ditolak'));
+} else {
+document.getElementById('judul').value = '';
+document.getElementById('nominal').value = '';
+await muatData();
+}
+} catch (err) {
+alert('Error: ' + err.message);
+}
+btn.innerText = 'Simpan ke Buku Kas';
+}
+async function hapusData(id) {
+if (!confirm('Hapus catatan transaksi ini?')) return;
+await fetch(${SUPABASE_URL}/rest/v1/transactions?id=eq.${id}, {
+method: 'DELETE',
+headers: {
+'apikey': SUPABASE_KEY,
+'Authorization': Bearer ${accessToken}
+}
+});
+muatData();
+}
+cekSesi();
