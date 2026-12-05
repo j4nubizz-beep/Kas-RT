@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kas RT/RW Online - Transparansi Warga</title>
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://jsdelivr.net"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 pb-12">
+
+  <!-- Header -->
+  <header class="bg-emerald-700 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-5 flex justify-between items-center">
+      <div>
+        <h1 class="text-lg font-bold">Laporan Kas RT 05 / RW 02</h1>
+        <p class="text-emerald-100 text-xs">Transparansi Keuangan Warga Real-Time</p>
+      </div>
+      <div id="authArea">
+        <button onclick="toggleLogin()" class="bg-emerald-800 hover:bg-emerald-900 px-3 py-2 rounded-lg text-xs font-medium">
+          🔒 Login Pengurus
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 mt-5 space-y-5">
+    <!-- Form Login Pengurus -->
+    <form id="loginBox" onsubmit="handleLogin(event)" class="hidden bg-white p-4 rounded-xl shadow border border-slate-200 space-y-3">
+      <h2 class="font-semibold text-sm text-slate-700">Masuk Khusus Bendahara & Ketua</h2>
+      <input type="email" id="email" placeholder="Email Pengurus" class="w-full border rounded-lg px-3 py-2 text-sm" required />
+      <input type="password" id="password" placeholder="Kata Sandi" class="w-full border rounded-lg px-3 py-2 text-sm" required />
+      <button type="submit" class="w-full bg-emerald-600 text-white rounded-lg py-2 text-sm font-medium">Masuk</button>
+    </form>
+
+    <!-- Ringkasan Saldo (Terbuka Untuk Semua Warga) -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+        <p class="text-slate-500 text-xs">💰 Saldo Kas Saat Ini</p>
+        <p id="saldoAkhir" class="text-xl font-bold text-slate-900 mt-1">Rp 0</p>
+      </div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+        <p class="text-slate-500 text-xs">📈 Total Pemasukan</p>
+        <p id="totalMasuk" class="text-xl font-bold text-blue-600 mt-1">Rp 0</p>
+      </div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+        <p class="text-slate-500 text-xs">📉 Total Pengeluaran</p>
+        <p id="totalKeluar" class="text-xl font-bold text-rose-600 mt-1">Rp 0</p>
+      </div>
+    </div>
+
+    <!-- Form Input Kas (Hanya Muncul Jika Login Bendahara/Ketua) -->
+    <form id="adminForm" onsubmit="tambahTransaksi(event)" class="hidden bg-emerald-50 p-4 rounded-xl border border-emerald-200 space-y-3">
+      <h2 class="font-semibold text-sm text-emerald-900">➕ Catat Transaksi Kas Baru</h2>
+      <select id="jenis" class="w-full bg-white border rounded-lg px-3 py-2 text-sm">
+        <option value="pemasukan">Pemasukan (+)</option>
+        <option value="pengeluaran">Pengeluaran (-)</option>
+      </select>
+      <input type="text" id="judul" placeholder="Keterangan (misal: Iuran Blok A1)" class="w-full bg-white border rounded-lg px-3 py-2 text-sm" required />
+      <input type="number" id="nominal" placeholder="Nominal (contoh: 50000)" class="w-full bg-white border rounded-lg px-3 py-2 text-sm" required />
+      <select id="kategori" class="w-full bg-white border rounded-lg px-3 py-2 text-sm">
+        <option value="Iuran Warga">Kategori: Iuran Warga</option>
+        <option value="Kebersihan & Sampah">Kategori: Kebersihan & Sampah</option>
+        <option value="Keamanan">Kategori: Keamanan</option>
+        <option value="Perbaikan Fasilitas">Kategori: Perbaikan Fasilitas</option>
+        <option value="Lainnya">Kategori: Lainnya</option>
+      </select>
+      <button type="submit" class="w-full bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-medium">Simpan ke Buku Kas</button>
+    </form>
+
+    <!-- Daftar Riwayat Transaksi -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200">
+        <h2 class="font-semibold text-sm text-slate-800">Riwayat Mutasi Kas</h2>
+      </div>
+      <div id="listTransaksi" class="divide-y divide-slate-100 text-sm">
+        <p class="p-6 text-center text-slate-400">Memuat data...</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // GANTI DUA BARIS DI BAWAH INI DENGAN KODE SUPABASE ANDA:
+    const SUPABASE_URL = 'https://azrzmfceaqxcgrrfxafa.supabase.co/rest/v1/';
+    const SUPABASE_KEY = 'sb_publishable_X1SZgRTSVjri36d6Q9gR9w_fV1EqLZp';
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let currentUser = null;
+    let isAdmin = false;
+
+    const formatRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
+
+    function toggleLogin() {
+      document.getElementById('loginBox').classList.toggle('hidden');
+    }
+
+    async function cekSesi() {
+      const { data: { session } } = await db.auth.getSession();
+      if (session?.user) {
+        currentUser = session.user;
+        const { data: profil } = await db.from('profiles').select('role').eq('id', currentUser.id).single();
+        if (profil && (profil.role === 'ketua' || profil.role === 'bendahara')) {
+          isAdmin = true;
+          document.getElementById('adminForm').classList.remove('hidden');
+          document.getElementById('authArea').innerHTML = `
+            <button onclick="handleLogout()" class="bg-emerald-900 px-3 py-1.5 rounded-lg text-xs font-semibold">
+              ${profil.role.toUpperCase()} • Keluar
+            </button>`;
+        }
+      }
+      muatData();
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) return alert('Login gagal: ' + error.message);
+      document.getElementById('loginBox').classList.add('hidden');
+      cekSesi();
+    }
+
+    async function handleLogout() {
+      await db.auth.signOut();
+      location.reload();
+    }
+
+    async function muatData() {
+      const { data } = await db.from('transactions').select('*').order('created_at', { ascending: false });
+      const list = document.getElementById('listTransaksi');
+      if (!data || data.length === 0) {
+        list.innerHTML = '<p class="p-6 text-center text-slate-400">Belum ada catatan kas.</p>';
+        return;
+      }
+
+      let masuk = 0, keluar = 0;
+      list.innerHTML = data.map(item => {
+        if (item.type === 'pemasukan') masuk += Number(item.amount);
+        else keluar += Number(item.amount);
+
+        const tgl = new Date(item.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        const tombolHapus = isAdmin ? `<button onclick="hapusData('${item.id}')" class="text-rose-500 text-xs ml-2">Hapus</button>` : '';
+
+        return `
+          <div class="px-4 py-3.5 flex justify-between items-center">
+            <div>
+              <p class="font-medium text-slate-800">${item.title}</p>
+              <p class="text-xs text-slate-400">${tgl} • ${item.category}</p>
+            </div>
+            <div class="text-right">
+              <span class="font-semibold ${item.type === 'pemasukan' ? 'text-blue-600' : 'text-rose-600'}">
+                ${item.type === 'pemasukan' ? '+' : '-'} ${formatRp(item.amount)}
+              </span>
+              ${tombolHapus}
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('totalMasuk').innerText = formatRp(masuk);
+      document.getElementById('totalKeluar').innerText = formatRp(keluar);
+      document.getElementById('saldoAkhir').innerText = formatRp(masuk - keluar);
+    }
+
+    async function tambahTransaksi(e) {
+      e.preventDefault();
+      const { error } = await db.from('transactions').insert({
+        rt_slug: 'rt-05-rw-02',
+        title: document.getElementById('judul').value,
+        type: document.getElementById('jenis').value,
+        amount: Number(document.getElementById('nominal').value),
+        category: document.getElementById('kategori').value,
+        recorded_by: currentUser.id
+      });
+      if (error) return alert('Gagal menyimpan: ' + error.message);
+      document.getElementById('judul').value = '';
+      document.getElementById('nominal').value = '';
+      muatData();
+    }
+
+    async function hapusData(id) {
+      if (!confirm('Hapus catatan transaksi ini?')) return;
+      await db.from('transactions').delete().eq('id', id);
+      muatData();
+    }
+
+    cekSesi();
+  </script>
+</body>
+</html>
