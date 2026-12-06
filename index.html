@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan Kas RT 01 RW 13 Perum TAMBORA</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
+    body { background: #f8fafc; color: #1e293b; padding-bottom: 48px; }
+    header { background: #047857; color: #fff; padding: 18px 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .container { max-width: 760px; margin: 0 auto; }
+    .header-flex { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    h1 { font-size: 18px; font-weight: 700; line-height: 1.3; }
+    .subtitle { font-size: 12px; color: #d1fae5; margin-top: 2px; }
+    .btn-login { background: #065f46; color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .btn-login:hover { background: #064e3b; }
+    main { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: #fff; padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .nav-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #e2e8f0; padding: 6px; border-radius: 12px; }
+    .tab-btn { background: transparent; color: #334155; border: none; padding: 10px 8px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; }
+    .tab-btn:hover { background: rgba(255,255,255,0.6); }
+    .tab-btn.active { background: #047857; color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+    .page-stack { display: flex; flex-direction: column; gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+    .label { font-size: 12px; color: #64748b; }
+    .angka { font-size: 18px; font-weight: 700; margin-top: 4px; }
+    .text-emerald { color: #047857; }
+    .text-blue { color: #2563eb; }
+    .text-red { color: #e11d48; }
+    .hidden { display: none !important; }
+    input, select { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; margin-top: 4px; background: #fff; }
+    .radio-group { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 6px; padding: 8px 12px; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; }
+    .radio-option { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #1e293b; cursor: pointer; }
+    .radio-option input[type="radio"] { width: auto; margin-top: 0; cursor: pointer; accent-color: #047857; }
+    .dansos-box { margin-top: 8px; padding: 10px 12px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; }
+    .filter-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .filter-control { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .filter-control select { width: auto; min-width: 175px; margin-top: 0; font-weight: 600; color: #0f172a; }
+    .search-box { padding: 10px 16px; border-bottom: 1px solid #f1f5f9; background: #f8fafc; }
+    .search-box input { margin-top: 0; background: #fff; }
+    .field-label { display: block; font-size: 11px; font-weight: 600; color: #475569; margin-top: 8px; }
+    .btn-primary { width: 100%; background: #047857; color: #fff; border: none; padding: 11px; border-radius: 8px; font-size: 14px; font-weight: 600; margin-top: 12px; cursor: pointer; }
+    .btn-primary:hover { background: #065f46; }
+    .btn-secondary { background: #fff; color: #065f46; border: 1px solid #34d399; padding: 9px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-secondary:hover { background: #d1fae5; }
+    .admin-box { background: #ecfdf5; border-color: #a7f3d0; }
+    .master-box { background: #f0f9ff; border-color: #bae6fd; }
+    .autocomplete-wrap { position: relative; }
+    .dropdown-list { position: absolute; top: 100%; left: 0; right: 0; z-index: 30; background: #fff; border: 1px solid #059669; border-radius: 8px; margin-top: 3px; max-height: 220px; overflow-y: auto; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14); }
+    .dropdown-item { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .dropdown-item:last-child { border-bottom: none; }
+    .dropdown-item:hover { background: #ecfdf5; }
+    .dropdown-name { font-size: 13px; font-weight: 600; color: #0f172a; }
+    .dropdown-sub { font-size: 11px; color: #475569; margin-top: 2px; }
+    .dropdown-total { font-size: 12px; font-weight: 700; color: #047857; white-space: nowrap; }
+    .master-item { padding: 10px 12px; background: #fff; border: 1px solid #e0f2fe; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; }
+    .btn-sm-edit { background: #e0f2fe; color: #0369a1; border: none; padding: 5px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .btn-sm-del { background: #ffe4e6; color: #be123c; border: none; padding: 5px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; margin-left: 4px; }
+    .list-header { padding: 14px 16px; border-bottom: 1px solid #e2e8f0; font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .item { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-title { font-weight: 600; font-size: 14px; }
+    .item-meta { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .badge-wrap { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .badge { background: #f1f5f9; color: #334155; font-size: 11px; padding: 2px 7px; border-radius: 6px; border: 1px solid #e2e8f0; }
+    .btn-hapus { background: none; border: none; color: #e11d48; font-size: 12px; margin-left: 6px; cursor: pointer; }
+    .pos-card { background: #f8fafc; padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .pos-title { font-size: 11px; color: #64748b; }
+    .pos-val { font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+    .periode-tag { font-size: 11px; font-weight: 600; color: #047857; background: #ecfdf5; padding: 3px 8px; border-radius: 999px; border: 1px solid #a7f3d0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-flex">
+      <div>
+        <h1>Laporan Kas RT 01 RW 13 Perum TAMBORA</h1>
+        <p class="subtitle">Transparansi & Rekap Iuran Warga Real-Time</p>
+      </div>
+      <div id="authArea">
+        <button onclick="toggleLogin()" class="btn-login">Login</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <form id="loginBox" onsubmit="handleLogin(event)" class="card hidden">
+      <h2 style="font-size: 14px; margin-bottom: 4px;">Login Akun Warga & Pengurus</h2>
+      <p style="font-size: 12px; color: #64748b; margin-bottom: 6px;">Masuk menggunakan email dan kata sandi terdaftar.</p>
+      <input type="email" id="email" placeholder="Email Akun" required />
+      <input type="password" id="password" placeholder="Kata Sandi" required />
+      <button type="submit" id="btnMasuk" class="btn-primary">Login</button>
+    </form>
+
+    <!-- Navigasi Menu Khusus Ketua & Bendahara -->
+    <nav id="adminNav" class="nav-tabs hidden" aria-label="Menu Pengurus">
+      <button type="button" id="tabRingkasan" class="tab-btn active" onclick="switchTab('ringkasan')">📊 Ringkasan Kas</button>
+      <button type="button" id="tabTransaksi" class="tab-btn" onclick="switchTab('transaksi')">💳 Menu Transaksi</button>
+      <button type="button" id="tabMaster" class="tab-btn" onclick="switchTab('master')">👥 Master Warga</button>
+    </nav>
+
+    <!-- HALAMAN 1: RINGKASAN KAS (Tampilan Awal Pengurus & Ringkasan Utama) -->
+    <div id="pageRingkasan" class="page-stack">
+      <!-- Bar Filter Bulan -->
+      <div class="card filter-bar">
+        <div>
+          <p style="font-size: 13px; font-weight: 700; color: #0f172a;">🗓️ Filter Periode Laporan</p>
+          <p style="font-size: 11px; color: #64748b; margin-top: 2px;">Mempengaruhi saldo bulan berjalan, rekap pos, dan riwayat mutasi.</p>
+        </div>
+        <div class="filter-control">
+          <select id="filterBulan" onchange="onFilterBulanChange()"></select>
+        </div>
+      </div>
+
+      <!-- Ringkasan Saldo Global & Bulan Berjalan -->
+      <div class="grid-4">
+        <div class="card">
+          <p class="label">🌐 Saldo Kas Global</p>
+          <p id="saldoGlobal" class="angka text-emerald">Rp 0</p>
+        </div>
+        <div class="card">
+          <p id="labelSaldoBulan" class="label">💼 Saldo Kas Bulan Berjalan</p>
+          <p id="saldoBulanIni" class="angka">Rp 0</p>
+        </div>
+        <div class="card">
+          <p id="labelMasukBulan" class="label">📈 Saldo Pemasukan Bulan Berjalan</p>
+          <p id="masukBulanIni" class="angka text-blue">Rp 0</p>
+        </div>
+        <div class="card">
+          <p id="labelKeluarBulan" class="label">📉 Saldo Pengeluaran Bulan Berjalan</p>
+          <p id="keluarBulanIni" class="angka text-red">Rp 0</p>
+        </div>
+      </div>
+
+      <!-- Rekap Pemasukan per Pos -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+          <p style="font-size: 13px; font-weight: 700; color: #334155;">📊 Rekap Pemasukan per Pos</p>
+          <span id="labelBulanBerjalan" class="periode-tag">Bulan Berjalan</span>
+        </div>
+        <div class="grid-2">
+          <div class="pos-card"><p class="pos-title">Kas RT</p><p id="rekapKas" class="pos-val">Rp 0</p></div>
+          <div class="pos-card"><p class="pos-title">Sampah</p><p id="rekapSampah" class="pos-val">Rp 0</p></div>
+          <div class="pos-card"><p class="pos-title">Sinoman</p><p id="rekapSinoman" class="pos-val">Rp 0</p></div>
+          <div class="pos-card"><p class="pos-title">Arisan</p><p id="rekapArisan" class="pos-val">Rp 0</p></div>
+          <div class="pos-card"><p class="pos-title">Dansos</p><p id="rekapDansos" class="pos-val">Rp 0</p></div>
+        </div>
+      </div>
+
+      <!-- Riwayat Mutasi untuk Warga & Mode Publik (di halaman Ringkasan) -->
+      <div id="riwayatPublikWargaCard" class="card" style="padding: 0; overflow: hidden;">
+        <div class="list-header">
+          <span id="judulRiwayatPublik">Riwayat Mutasi & Rincian Iuran</span>
+          <span id="statusUserPublik" style="font-size: 11px; font-weight: 500; color: #64748b;">Mode Publik</span>
+        </div>
+        <div id="listTransaksiPublik"><p style="padding: 24px; text-align: center; color: #94a3b8; font-size: 14px;">Memuat data...</p></div>
+      </div>
+    </div>
+
+    <!-- HALAMAN 2: MENU TRANSAKSI (Khusus Ketua & Bendahara) -->
+    <div id="pageTransaksi" class="page-stack hidden">
+      <form id="adminForm" onsubmit="tambahTransaksi(event)" class="card admin-box">
+        <h2 style="font-size: 14px; color: #065f46; margin-bottom: 6px;">➕ Catat Transaksi Kas Baru</h2>
+        <select id="jenis" onchange="ubahModeForm()">
+          <option value="pemasukan">Pemasukan Iuran Warga (+)</option>
+          <option value="pengeluaran">Pengeluaran Kas (-)</option>
+        </select>
+
+        <div id="modeIuran">
+          <label class="field-label">Nama Warga / Blok Rumah (Ketik beberapa karakter)</label>
+          <div class="autocomplete-wrap" id="autocompleteContainer">
+            <input
+              type="text"
+              id="namaWarga"
+              autocomplete="off"
+              placeholder="Ketik nama warga atau blok, misal: ahmad atau a1..."
+              oninput="onInputNamaWarga()"
+              onfocus="onInputNamaWarga()"
+            />
+            <div id="dropdownWarga" class="dropdown-list hidden"></div>
+          </div>
+
+          <div class="grid-2">
+            <div><label class="field-label">Kas RT (Rp)</label><input type="number" id="inKas" value="10000" min="0" oninput="hitungTotalIuran()" /></div>
+            <div><label class="field-label">Sampah (Rp)</label><input type="number" id="inSampah" value="15000" min="0" oninput="hitungTotalIuran()" /></div>
+            <div><label class="field-label">Sinoman (0 jika tdk ikut)</label><input type="number" id="inSinoman" value="5000" min="0" oninput="hitungTotalIuran()" /></div>
+            <div><label class="field-label">Arisan (0 jika tdk ikut)</label><input type="number" id="inArisan" value="5000" min="0" oninput="hitungTotalIuran()" /></div>
+          </div>
+
+          <!-- Radio Button Dansos -->
+          <label class="field-label">Dansos</label>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="opsiDansos" id="dansosTidak" value="tidak" checked onchange="toggleDansosInput()" />
+              <span>Tidak Ada</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="opsiDansos" id="dansosYa" value="ya" onchange="toggleDansosInput()" />
+              <span>Ada Dansos</span>
+            </label>
+          </div>
+
+          <div id="kolomDansosWrap" class="dansos-box hidden">
+            <label class="field-label" style="margin-top: 0; color: #065f46;">Nominal Dansos (Rp)</label>
+            <input type="number" id="inDansos" value="5000" min="0" oninput="hitungTotalIuran()" />
+          </div>
+
+          <div style="margin-top: 10px; padding: 8px 12px; background: #fff; border-radius: 8px; border: 1px dashed #059669; display: flex; justify-content: space-between; font-size: 13px;">
+            <span>Total Diterima:</span><strong id="previewTotal" style="color: #047857;">Rp 35.000</strong>
+          </div>
+        </div>
+
+        <div id="modeKeluar" class="hidden">
+          <label class="field-label">Keterangan Pengeluaran</label>
+          <input type="text" id="judulKeluar" placeholder="Contoh: Beli Lampu Jalan" />
+          <label class="field-label">Nominal Pengeluaran (Rp)</label>
+          <input type="number" id="nominalKeluar" placeholder="Contoh: 50000" min="1" />
+          <label class="field-label">Ambil dari Pos Dana</label>
+          <select id="kategoriKeluar">
+            <option value="Kas RT">Pos: Kas RT</option>
+            <option value="Sampah">Pos: Sampah</option>
+            <option value="Sinoman">Pos: Sinoman</option>
+            <option value="Arisan">Pos: Arisan</option>
+            <option value="Dansos">Pos: Dansos</option>
+          </select>
+        </div>
+
+        <button type="submit" id="btnSimpan" class="btn-primary">Simpan ke Buku Kas</button>
+      </form>
+
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <div class="list-header">
+          <span id="judulRiwayatAdmin">Riwayat Mutasi & Rincian Iuran</span>
+          <span id="statusUserAdmin" style="font-size: 11px; font-weight: 500; color: #64748b;">Pengurus</span>
+        </div>
+        <div id="adminSearchWrap" class="search-box">
+          <input
+            type="text"
+            id="searchWarga"
+            placeholder="🔍 Cari nama warga, blok, atau keterangan transaksi..."
+            oninput="onSearchWargaChange()"
+          />
+        </div>
+        <div id="listTransaksiAdmin"><p style="padding: 24px; text-align: center; color: #94a3b8; font-size: 14px;">Memuat data...</p></div>
+      </div>
+    </div>
+
+    <!-- HALAMAN 3: MENU MASTER WARGA (Khusus Ketua & Bendahara) -->
+    <div id="pageMaster" class="page-stack hidden">
+      <section class="card master-box">
+        <h2 style="font-size: 15px; color: #0369a1; margin-bottom: 4px;">👥 Master Data Warga & Nominal Iuran</h2>
+        <p style="font-size: 12px; color: #475569; margin-bottom: 8px;">Input atau hapus data warga agar di Menu Transaksi cukup ketik nama dan nominal otomatis muncul.</p>
+
+        <form id="masterForm" onsubmit="simpanMasterWarga(event)">
+          <input type="hidden" id="masterEditId" value="" />
+          <label class="field-label">Nama Warga / Blok Rumah</label>
+          <input type="text" id="mNamaWarga" placeholder="Contoh: Bpk. Ahmad (Blok A1)" required />
+
+          <div class="grid-2">
+            <div><label class="field-label">Kas RT (Rp)</label><input type="number" id="mKas" value="10000" min="0" required /></div>
+            <div><label class="field-label">Sampah (Rp)</label><input type="number" id="mSampah" value="15000" min="0" required /></div>
+            <div><label class="field-label">Sinoman (Rp)</label><input type="number" id="mSinoman" value="5000" min="0" required /></div>
+            <div><label class="field-label">Arisan (Rp)</label><input type="number" id="mArisan" value="5000" min="0" required /></div>
+          </div>
+
+          <label class="field-label">Default Dansos</label>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="mOpsiDansos" id="mDansosTidak" value="tidak" checked onchange="toggleMasterDansos()" />
+              <span>Tidak Ada</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="mOpsiDansos" id="mDansosYa" value="ya" onchange="toggleMasterDansos()" />
+              <span>Ada Dansos</span>
+            </label>
+          </div>
+          <div id="mDansosWrap" class="dansos-box hidden">
+            <label class="field-label" style="margin-top: 0; color: #065f46;">Nominal Dansos Default (Rp)</label>
+            <input type="number" id="mDansos" value="5000" min="0" />
+          </div>
+
+          <div style="display: flex; gap: 8px; margin-top: 12px;">
+            <button type="submit" id="btnSimpanMaster" class="btn-primary" style="margin-top: 0;">Simpan Master Warga</button>
+            <button type="button" id="btnBatalEditMaster" onclick="resetMasterForm()" class="btn-secondary hidden">Batal</button>
+          </div>
+        </form>
+
+        <div style="margin-top: 16px; border-top: 1px solid #bae6fd; padding-top: 12px;">
+          <label class="field-label" style="margin-top: 0;">Daftar Master Warga Terdaftar</label>
+          <input type="text" id="cariMasterWarga" placeholder="🔍 Cari nama warga atau blok..." oninput="renderDaftarMaster()" />
+          <div id="daftarMasterWarga"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // GANTI SUPABASE_URL & SUPABASE_KEY sesuai proyek Supabase Anda
+    const SUPABASE_URL = 'https://azrzmfceaqxcgrrfxafa.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_X1SZgRTSVjri36d6Q9gR9w_fV1EqLZp';
+
+    let accessToken = localStorage.getItem('rt_token') || null;
+    let userId = localStorage.getItem('rt_uid') || null;
+    let userEmail = localStorage.getItem('rt_email') || null;
+    let userRole = 'publik'; // 'publik' | 'warga' | 'ketua' | 'bendahara'
+    let activeTab = 'ringkasan'; // 'ringkasan' | 'transaksi' | 'master'
+    let wargaKeyword = '';
+    let searchQuery = '';
+    let semuaTransaksi = [];
+    let masterWargaList = [];
+
+    function getBulanBerjalanKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
+    let selectedMonth = getBulanBerjalanKey();
+
+    const formatRp = (n) => new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      maximumFractionDigits: 0
+    }).format(n);
+
+    const escapeHtml = (str) => String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    function toMonthKey(dateStr) {
+      const d = new Date(dateStr);
+      if (Number.isNaN(d.getTime())) return '';
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatMonthLabel(monthKey) {
+      if (monthKey === 'ALL') return 'Semua Bulan';
+      const [y, m] = monthKey.split('-').map(Number);
+      const d = new Date(y, (m || 1) - 1, 1);
+      return d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    }
+
+    function isAdminRole() {
+      return userRole === 'ketua' || userRole === 'bendahara';
+    }
+
+    function switchTab(tabName) {
+      if (!isAdminRole()) tabName = 'ringkasan';
+      activeTab = tabName;
+
+      document.getElementById('tabRingkasan').classList.toggle('active', tabName === 'ringkasan');
+      document.getElementById('tabTransaksi').classList.toggle('active', tabName === 'transaksi');
+      document.getElementById('tabMaster').classList.toggle('active', tabName === 'master');
+
+      document.getElementById('pageRingkasan').classList.toggle('hidden', tabName !== 'ringkasan');
+      document.getElementById('pageTransaksi').classList.toggle('hidden', tabName !== 'transaksi');
+      document.getElementById('pageMaster').classList.toggle('hidden', tabName !== 'master');
+
+      if (tabName !== 'transaksi') {
+        document.getElementById('dropdownWarga').classList.add('hidden');
+      }
+      renderDashboard();
+    }
+
+    function applyRoleVisibility() {
+      const admin = isAdminRole();
+      document.getElementById('adminNav').classList.toggle('hidden', !admin);
+      document.getElementById('riwayatPublikWargaCard').classList.toggle('hidden', admin);
+
+      if (!admin) {
+        activeTab = 'ringkasan';
+        document.getElementById('pageRingkasan').classList.remove('hidden');
+        document.getElementById('pageTransaksi').classList.add('hidden');
+        document.getElementById('pageMaster').classList.add('hidden');
+      } else {
+        switchTab(activeTab || 'ringkasan');
+      }
+    }
+
+    function getHeaders(withJson = false) {
+      const h = { 'apikey': SUPABASE_KEY };
+      if (accessToken) h['Authorization'] = `Bearer ${accessToken}`;
+      if (withJson) h['Content-Type'] = 'application/json';
+      return h;
+    }
+
+    function toggleLogin() {
+      document.getElementById('loginBox').classList.toggle('hidden');
+    }
+
+    function ubahModeForm() {
+      const jenis = document.getElementById('jenis').value;
+      document.getElementById('modeIuran').classList.toggle('hidden', jenis !== 'pemasukan');
+      document.getElementById('modeKeluar').classList.toggle('hidden', jenis === 'pemasukan');
+      if (jenis !== 'pemasukan') {
+        document.getElementById('dropdownWarga').classList.add('hidden');
+      }
+    }
+
+    function isDansosAktif() {
+      return document.getElementById('dansosYa').checked;
+    }
+
+    function toggleDansosInput() {
+      const aktif = isDansosAktif();
+      const wrap = document.getElementById('kolomDansosWrap');
+      const inputDansos = document.getElementById('inDansos');
+      wrap.classList.toggle('hidden', !aktif);
+      if (aktif && (!inputDansos.value || Number(inputDansos.value) <= 0)) {
+        inputDansos.value = '5000';
+      }
+      hitungTotalIuran();
+    }
+
+    function toggleMasterDansos() {
+      const aktif = document.getElementById('mDansosYa').checked;
+      const wrap = document.getElementById('mDansosWrap');
+      const inputDansos = document.getElementById('mDansos');
+      wrap.classList.toggle('hidden', !aktif);
+      if (aktif && (!inputDansos.value || Number(inputDansos.value) <= 0)) {
+        inputDansos.value = '5000';
+      }
+    }
+
+    function resetMasterForm() {
+      document.getElementById('masterEditId').value = '';
+      document.getElementById('mNamaWarga').value = '';
+      document.getElementById('mKas').value = '10000';
+      document.getElementById('mSampah').value = '15000';
+      document.getElementById('mSinoman').value = '5000';
+      document.getElementById('mArisan').value = '5000';
+      document.getElementById('mDansosTidak').checked = true;
+      document.getElementById('mDansos').value = '5000';
+      toggleMasterDansos();
+      document.getElementById('btnSimpanMaster').innerText = 'Simpan Master Warga';
+      document.getElementById('btnBatalEditMaster').classList.add('hidden');
+    }
+
+    function editMasterWarga(id) {
+      const w = masterWargaList.find(item => String(item.id) === String(id));
+      if (!w) return;
+      document.getElementById('masterEditId').value = w.id;
+      document.getElementById('mNamaWarga').value = w.nama_warga || '';
+      document.getElementById('mKas').value = Number(w.kas || 0);
+      document.getElementById('mSampah').value = Number(w.sampah || 0);
+      document.getElementById('mSinoman').value = Number(w.sinoman || 0);
+      document.getElementById('mArisan').value = Number(w.arisan || 0);
+
+      const dVal = Number(w.dansos || 0);
+      const aktif = Boolean(w.dansos_aktif) || dVal > 0;
+      document.getElementById('mDansosYa').checked = aktif;
+      document.getElementById('mDansosTidak').checked = !aktif;
+      document.getElementById('mDansos').value = aktif ? (dVal > 0 ? dVal : 5000) : 5000;
+      toggleMasterDansos();
+
+      document.getElementById('btnSimpanMaster').innerText = 'Perbarui Master Warga';
+      document.getElementById('btnBatalEditMaster').classList.remove('hidden');
+      document.getElementById('mNamaWarga').focus();
+    }
+
+    async function muatMasterWarga() {
+      if (!isAdminRole()) {
+        masterWargaList = [];
+        return;
+      }
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/warga_master?select=*&order=nama_warga.asc`, {
+          headers: getHeaders()
+        });
+        const data = await res.json().catch(() => []);
+        if (res.ok && Array.isArray(data)) {
+          masterWargaList = data;
+          renderDaftarMaster();
+        }
+      } catch (err) {
+        console.error('Gagal memuat master warga:', err);
+      }
+    }
+
+    function renderDaftarMaster() {
+      const wrap = document.getElementById('daftarMasterWarga');
+      const q = (document.getElementById('cariMasterWarga').value || '').trim().toLowerCase();
+      const list = q
+        ? masterWargaList.filter(w => String(w.nama_warga || '').toLowerCase().includes(q))
+        : masterWargaList;
+
+      if (!list.length) {
+        wrap.innerHTML = '<p style="font-size: 12px; color: #64748b; padding: 10px 0;">Belum ada data master warga.</p>';
+        return;
+      }
+
+      wrap.innerHTML = list.map(w => {
+        const kas = Number(w.kas || 0);
+        const sampah = Number(w.sampah || 0);
+        const sinoman = Number(w.sinoman || 0);
+        const arisan = Number(w.arisan || 0);
+        const dansos = (w.dansos_aktif || Number(w.dansos || 0) > 0) ? Number(w.dansos || 5000) : 0;
+        const total = kas + sampah + sinoman + arisan + dansos;
+
+        return `
+          <div class="master-item">
+            <div>
+              <p class="dropdown-name">${escapeHtml(w.nama_warga)}</p>
+              <p class="dropdown-sub">Kas ${formatRp(kas)} • Sampah ${formatRp(sampah)} • Sinoman ${formatRp(sinoman)} • Arisan ${formatRp(arisan)}${dansos > 0 ? ` • Dansos ${formatRp(dansos)}` : ''} • <strong>Total ${formatRp(total)}</strong></p>
+            </div>
+            <div style="white-space: nowrap;">
+              <button type="button" onclick="editMasterWarga('${escapeHtml(w.id)}')" class="btn-sm-edit">Edit</button>
+              <button type="button" onclick="hapusMasterWarga('${escapeHtml(w.id)}')" class="btn-sm-del">Hapus</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function simpanMasterWarga(e) {
+      e.preventDefault();
+      if (!isAdminRole()) return;
+
+      const editId = document.getElementById('masterEditId').value.trim();
+      const nama = document.getElementById('mNamaWarga').value.trim();
+      if (!nama) return alert('Nama warga / blok wajib diisi.');
+
+      const dansosAktif = document.getElementById('mDansosYa').checked;
+      const dansosNom = dansosAktif ? Number(document.getElementById('mDansos').value || 5000) : 0;
+
+      const payload = {
+        rt_slug: 'rt-01-rw-13-tambora',
+        nama_warga: nama,
+        kas: Number(document.getElementById('mKas').value || 0),
+        sampah: Number(document.getElementById('mSampah').value || 0),
+        sinoman: Number(document.getElementById('mSinoman').value || 0),
+        arisan: Number(document.getElementById('mArisan').value || 0),
+        dansos_aktif: dansosAktif,
+        dansos: dansosNom,
+        updated_at: new Date().toISOString()
+      };
+
+      const btn = document.getElementById('btnSimpanMaster');
+      btn.disabled = true;
+      btn.innerText = 'Menyimpan...';
+
+      try {
+        const url = editId
+          ? `${SUPABASE_URL}/rest/v1/warga_master?id=eq.${encodeURIComponent(editId)}`
+          : `${SUPABASE_URL}/rest/v1/warga_master`;
+        const method = editId ? 'PATCH' : 'POST';
+
+        const res = await fetch(url, {
+          method,
+          headers: { ...getHeaders(true), 'Prefer': 'return=minimal' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert('Gagal menyimpan master warga: ' + (err.message || 'Periksa tabel & RLS'));
+        } else {
+          resetMasterForm();
+          await muatMasterWarga();
+        }
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+
+      btn.disabled = false;
+      btn.innerText = editId ? 'Perbarui Master Warga' : 'Simpan Master Warga';
+    }
+
+    async function hapusMasterWarga(id) {
+      if (!isAdminRole()) return;
+      if (!confirm('Hapus warga ini dari master data?')) return;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/warga_master?id=eq.${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: getHeaders()
+      });
+      if (!res.ok) {
+        alert('Gagal menghapus master warga.');
+        return;
+      }
+      await muatMasterWarga();
+    }
+
+    function onInputNamaWarga() {
+      const input = document.getElementById('namaWarga');
+      const dropdown = document.getElementById('dropdownWarga');
+      const q = input.value.trim().toLowerCase();
+
+      if (!q || !masterWargaList.length) {
+        dropdown.classList.add('hidden');
+        dropdown.innerHTML = '';
+        return;
+      }
+
+      const matches = masterWargaList
+        .filter(w => String(w.nama_warga || '').toLowerCase().includes(q))
+        .slice(0, 8);
+
+      if (!matches.length) {
+        dropdown.classList.add('hidden');
+        dropdown.innerHTML = '';
+        return;
+      }
+
+      dropdown.innerHTML = matches.map(w => {
+        const kas = Number(w.kas || 0);
+        const sampah = Number(w.sampah || 0);
+        const sinoman = Number(w.sinoman || 0);
+        const arisan = Number(w.arisan || 0);
+        const dansos = (w.dansos_aktif || Number(w.dansos || 0) > 0) ? Number(w.dansos || 5000) : 0;
+        const total = kas + sampah + sinoman + arisan + dansos;
+
+        return `
+          <div class="dropdown-item" onmousedown="pilihWargaMaster('${escapeHtml(w.id)}')">
+            <div>
+              <p class="dropdown-name">${escapeHtml(w.nama_warga)}</p>
+              <p class="dropdown-sub">Kas ${formatRp(kas)} • Sampah ${formatRp(sampah)} • Sinoman ${formatRp(sinoman)} • Arisan ${formatRp(arisan)}${dansos > 0 ? ` • Dansos ${formatRp(dansos)}` : ''}</p>
+            </div>
+            <span class="dropdown-total">${formatRp(total)}</span>
+          </div>`;
+      }).join('');
+
+      dropdown.classList.remove('hidden');
+    }
+
+    function pilihWargaMaster(id) {
+      const w = masterWargaList.find(item => String(item.id) === String(id));
+      if (!w) return;
+
+      document.getElementById('namaWarga').value = w.nama_warga || '';
+      document.getElementById('inKas').value = Number(w.kas || 0);
+      document.getElementById('inSampah').value = Number(w.sampah || 0);
+      document.getElementById('inSinoman').value = Number(w.sinoman || 0);
+      document.getElementById('inArisan').value = Number(w.arisan || 0);
+
+      const dVal = Number(w.dansos || 0);
+      const aktif = Boolean(w.dansos_aktif) || dVal > 0;
+      document.getElementById('dansosYa').checked = aktif;
+      document.getElementById('dansosTidak').checked = !aktif;
+      document.getElementById('inDansos').value = aktif ? (dVal > 0 ? dVal : 5000) : 5000;
+      toggleDansosInput();
+
+      document.getElementById('dropdownWarga').classList.add('hidden');
+      hitungTotalIuran();
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('autocompleteContainer');
+      if (wrap && !wrap.contains(e.target)) {
+        document.getElementById('dropdownWarga').classList.add('hidden');
+      }
+    });
+
+    function hitungTotalIuran() {
+      const dansosVal = isDansosAktif() ? Number(document.getElementById('inDansos').value || 0) : 0;
+      const total =
+        Number(document.getElementById('inKas').value || 0) +
+        Number(document.getElementById('inSampah').value || 0) +
+        Number(document.getElementById('inSinoman').value || 0) +
+        Number(document.getElementById('inArisan').value || 0) +
+        dansosVal;
+      document.getElementById('previewTotal').innerText = formatRp(total);
+    }
+
+    function populateMonthFilter(transactions) {
+      const select = document.getElementById('filterBulan');
+      const currentKey = getBulanBerjalanKey();
+      const monthSet = new Set([currentKey]);
+
+      for (const item of transactions) {
+        const key = toMonthKey(item.created_at);
+        if (key) monthSet.add(key);
+      }
+
+      const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
+      if (selectedMonth !== 'ALL' && !sortedMonths.includes(selectedMonth)) {
+        selectedMonth = currentKey;
+      }
+
+      const options = [
+        `<option value="ALL">Semua Bulan</option>`,
+        ...sortedMonths.map(m => {
+          const suffix = m === currentKey ? ' (Bulan Ini)' : '';
+          return `<option value="${m}">${escapeHtml(formatMonthLabel(m) + suffix)}</option>`;
+        })
+      ];
+
+      select.innerHTML = options.join('');
+      select.value = selectedMonth;
+    }
+
+    function updatePeriodeLabels() {
+      const label = formatMonthLabel(selectedMonth);
+      document.getElementById('labelBulanBerjalan').innerText = label;
+      document.getElementById('labelSaldoBulan').innerText = `💼 Saldo Kas (${label})`;
+      document.getElementById('labelMasukBulan').innerText = `📈 Saldo Pemasukan (${label})`;
+      document.getElementById('labelKeluarBulan').innerText = `📉 Saldo Pengeluaran (${label})`;
+
+      const riwayatTitle = userRole === 'warga'
+        ? (selectedMonth === 'ALL' ? 'Riwayat Iuran Anda (Semua Bulan)' : `Riwayat Iuran Anda • ${label}`)
+        : (selectedMonth === 'ALL' ? 'Riwayat Mutasi (Semua Bulan)' : `Riwayat Mutasi • ${label}`);
+
+      document.getElementById('judulRiwayatPublik').innerText = riwayatTitle;
+      document.getElementById('judulRiwayatAdmin').innerText = riwayatTitle;
+    }
+
+    function onFilterBulanChange() {
+      selectedMonth = document.getElementById('filterBulan').value;
+      renderDashboard();
+    }
+
+    function onSearchWargaChange() {
+      searchQuery = document.getElementById('searchWarga').value.trim().toLowerCase();
+      renderDashboard();
+    }
+
+    function buildWargaKeyword(profileData, email) {
+      const rawName = (profileData && (profileData.full_name || profileData.nama_warga || profileData.name)) || '';
+      if (rawName.trim()) return rawName.trim().toLowerCase();
+      if (email && email.includes('@')) {
+        return email.split('@')[0].replace(/[._-]+/g, ' ').trim().toLowerCase();
+      }
+      return '';
+    }
+
+    async function cekSesi() {
+      userRole = 'publik';
+      wargaKeyword = '';
+      searchQuery = '';
+      document.getElementById('searchWarga').value = '';
+
+      try {
+        if (accessToken && userId) {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=*`, {
+            headers: getHeaders()
+          });
+          if (res.status === 401) {
+            handleLogout(false);
+          } else {
+            const data = await res.json().catch(() => []);
+            const profile = Array.isArray(data) && data.length > 0 ? data[0] : null;
+            userRole = (profile && profile.role) ? String(profile.role).toLowerCase() : 'warga';
+
+            if (isAdminRole()) {
+              activeTab = 'ringkasan';
+              document.getElementById('statusUserAdmin').innerText = `Login sebagai: ${userRole}`;
+              await muatMasterWarga();
+            } else {
+              userRole = 'warga';
+              wargaKeyword = buildWargaKeyword(profile, userEmail);
+              document.getElementById('statusUserPublik').innerText =
+                wargaKeyword ? `Warga: ${wargaKeyword}` : 'Login sebagai: warga';
+            }
+
+            document.getElementById('authArea').innerHTML =
+              `<button onclick="handleLogout()" class="btn-login">${escapeHtml(userRole.toUpperCase())} • Keluar</button>`;
+          }
+        } else {
+          document.getElementById('authArea').innerHTML = `<button onclick="toggleLogin()" class="btn-login">Login</button>`;
+          document.getElementById('statusUserPublik').innerText = 'Mode Publik';
+        }
+      } catch (e) {
+        console.error('Error cek sesi:', e);
+        document.getElementById('authArea').innerHTML = `<button onclick="toggleLogin()" class="btn-login">Login</button>`;
+        document.getElementById('statusUserPublik').innerText = 'Mode Publik';
+      }
+
+      applyRoleVisibility();
+      updatePeriodeLabels();
+      hitungTotalIuran();
+      await muatData();
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnMasuk');
+      btn.disabled = true;
+      btn.innerText = 'Memproses...';
+      try {
+        const emailInput = document.getElementById('email').value.trim();
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+          method: 'POST',
+          headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: emailInput,
+            password: document.getElementById('password').value
+          })
+        });
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          alert('Login gagal: ' + (result.error_description || result.msg || 'Periksa email/sandi'));
+        } else {
+          accessToken = result.access_token;
+          userId = result.user.id;
+          userEmail = (result.user && result.user.email) || emailInput;
+          localStorage.setItem('rt_token', accessToken);
+          localStorage.setItem('rt_uid', userId);
+          localStorage.setItem('rt_email', userEmail);
+          document.getElementById('loginBox').classList.add('hidden');
+          document.getElementById('password').value = '';
+          await cekSesi();
+        }
+      } catch (err) {
+        alert('Gagal terhubung: ' + err.message);
+      }
+      btn.disabled = false;
+      btn.innerText = 'Login';
+    }
+
+    function handleLogout(reload = true) {
+      localStorage.removeItem('rt_token');
+      localStorage.removeItem('rt_uid');
+      localStorage.removeItem('rt_email');
+      accessToken = null;
+      userId = null;
+      userEmail = null;
+      userRole = 'publik';
+      wargaKeyword = '';
+      if (reload) location.reload();
+    }
+
+    function cocokDenganWarga(item) {
+      if (!wargaKeyword) return true;
+      const hay = `${item.title || ''} ${item.category || ''}`.toLowerCase();
+      if (hay.includes(wargaKeyword)) return true;
+
+      const tokens = wargaKeyword.split(/\s+/).filter(t => t.length >= 3 && !['bpk', 'ibu', 'sdr', 'blok'].includes(t));
+      return tokens.length > 0 && tokens.every(tok => hay.includes(tok));
+    }
+
+    function renderTransaksiHtml(items, emptyMessage, showDelete) {
+      if (!items || items.length === 0) {
+        return `<p style="padding: 24px; text-align: center; color: #94a3b8; font-size: 14px;">${escapeHtml(emptyMessage)}</p>`;
+      }
+
+      return items.map(item => {
+        const amt = Number(item.amount || 0);
+        const tgl = new Date(item.created_at).toLocaleDateString('id-ID', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        });
+        const tombolHapus = showDelete
+          ? `<button onclick="hapusData('${escapeHtml(item.id)}')" class="btn-hapus">Hapus</button>`
+          : '';
+
+        let badges = '';
+        if (item.type === 'pemasukan' && item.details) {
+          const d = item.details;
+          const dansosNominal = Number(d.dansos || 0);
+          badges = `<div class="badge-wrap">
+            ${d.kas > 0 ? `<span class="badge">Kas: ${formatRp(d.kas)}</span>` : ''}
+            ${d.sampah > 0 ? `<span class="badge">Sampah: ${formatRp(d.sampah)}</span>` : ''}
+            ${d.sinoman > 0 ? `<span class="badge">Sinoman: ${formatRp(d.sinoman)}</span>` : `<span class="badge" style="color:#94a3b8;">Non-Sinoman</span>`}
+            ${d.arisan > 0 ? `<span class="badge">Arisan: ${formatRp(d.arisan)}</span>` : `<span class="badge" style="color:#94a3b8;">Non-Arisan</span>`}
+            ${dansosNominal > 0 ? `<span class="badge">Dansos: ${formatRp(dansosNominal)}</span>` : ''}
+          </div>`;
+        }
+
+        return `
+          <div class="item">
+            <div>
+              <p class="item-title">${escapeHtml(item.title)}</p>
+              <p class="item-meta">${escapeHtml(tgl)} • ${escapeHtml(item.category)}</p>
+              ${badges}
+            </div>
+            <div style="text-align: right; white-space: nowrap;">
+              <span style="font-weight: 600; font-size: 14px;" class="${item.type === 'pemasukan' ? 'text-blue' : 'text-red'}">
+                ${item.type === 'pemasukan' ? '+' : '-'} ${formatRp(amt)}
+              </span>
+              ${tombolHapus}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderDashboard() {
+      updatePeriodeLabels();
+
+      let globalMasuk = 0, globalKeluar = 0;
+      for (const item of semuaTransaksi) {
+        const amt = Number(item.amount || 0);
+        if (item.type === 'pemasukan') globalMasuk += amt;
+        else globalKeluar += amt;
+      }
+
+      const monthItems = selectedMonth === 'ALL'
+        ? semuaTransaksi
+        : semuaTransaksi.filter(item => toMonthKey(item.created_at) === selectedMonth);
+
+      let periodeMasuk = 0, periodeKeluar = 0;
+      let posPeriode = { kas: 0, sampah: 0, sinoman: 0, arisan: 0, dansos: 0 };
+
+      for (const item of monthItems) {
+        const amt = Number(item.amount || 0);
+        if (item.type === 'pemasukan') {
+          periodeMasuk += amt;
+          if (item.details) {
+            posPeriode.kas += Number(item.details.kas || 0);
+            posPeriode.sampah += Number(item.details.sampah || 0);
+            posPeriode.sinoman += Number(item.details.sinoman || 0);
+            posPeriode.arisan += Number(item.details.arisan || 0);
+            posPeriode.dansos += Number(item.details.dansos || 0);
+          } else {
+            posPeriode.kas += amt;
+          }
+        } else {
+          periodeKeluar += amt;
+        }
+      }
+
+      document.getElementById('saldoGlobal').innerText = formatRp(globalMasuk - globalKeluar);
+      document.getElementById('saldoBulanIni').innerText = formatRp(periodeMasuk - periodeKeluar);
+      document.getElementById('masukBulanIni').innerText = formatRp(periodeMasuk);
+      document.getElementById('keluarBulanIni').innerText = formatRp(periodeKeluar);
+
+      document.getElementById('rekapKas').innerText = formatRp(posPeriode.kas);
+      document.getElementById('rekapSampah').innerText = formatRp(posPeriode.sampah);
+      document.getElementById('rekapSinoman').innerText = formatRp(posPeriode.sinoman);
+      document.getElementById('rekapArisan').innerText = formatRp(posPeriode.arisan);
+      document.getElementById('rekapDansos').innerText = formatRp(posPeriode.dansos);
+
+      if (isAdminRole()) {
+        const adminItems = searchQuery
+          ? monthItems.filter(item => `${item.title || ''} ${item.category || ''}`.toLowerCase().includes(searchQuery))
+          : monthItems;
+        const emptyMsg = searchQuery
+          ? `Tidak ditemukan transaksi untuk pencarian "${searchQuery}".`
+          : (selectedMonth !== 'ALL' ? `Tidak ada transaksi pada ${formatMonthLabel(selectedMonth)}.` : 'Belum ada catatan transaksi.');
+        document.getElementById('listTransaksiAdmin').innerHTML = renderTransaksiHtml(adminItems, emptyMsg, true);
+      } else {
+        const targetItems = userRole === 'warga' ? monthItems.filter(cocokDenganWarga) : monthItems;
+        const emptyMsg = userRole === 'warga'
+          ? `Belum ada catatan iuran atas nama Anda pada ${formatMonthLabel(selectedMonth)}.`
+          : (selectedMonth !== 'ALL' ? `Tidak ada transaksi pada ${formatMonthLabel(selectedMonth)}.` : 'Belum ada catatan kas.');
+        document.getElementById('listTransaksiPublik').innerHTML = renderTransaksiHtml(targetItems, emptyMsg, false);
+      }
+    }
+
+    async function muatData() {
+      const targetEl = isAdminRole()
+        ? document.getElementById('listTransaksiAdmin')
+        : document.getElementById('listTransaksiPublik');
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/transactions?select=*&order=created_at.desc`, {
+          headers: getHeaders()
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          targetEl.innerHTML = `<p style="padding: 24px; text-align: center; color: #e11d48; font-size: 13px;">Error (${res.status}): ${escapeHtml(data.message || data.hint || 'Gagal mengambil data')}</p>`;
+          return;
+        }
+
+        semuaTransaksi = Array.isArray(data) ? data : [];
+        populateMonthFilter(semuaTransaksi);
+        renderDashboard();
+      } catch (err) {
+        targetEl.innerHTML = `<p style="padding: 24px; text-align: center; color: #e11d48; font-size: 13px;">Koneksi gagal: ${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    async function tambahTransaksi(e) {
+      e.preventDefault();
+      if (!isAdminRole()) return alert('Hanya Ketua atau Bendahara yang dapat mencatat transaksi.');
+
+      const jenis = document.getElementById('jenis').value;
+      let payload = { rt_slug: 'rt-01-rw-13-tambora', type: jenis, recorded_by: userId };
+
+      if (jenis === 'pemasukan') {
+        const nama = document.getElementById('namaWarga').value.trim();
+        if (!nama) return alert('Isi nama warga terlebih dahulu!');
+        const dansosNominal = isDansosAktif() ? Number(document.getElementById('inDansos').value || 0) : 0;
+
+        const details = {
+          kas: Number(document.getElementById('inKas').value || 0),
+          sampah: Number(document.getElementById('inSampah').value || 0),
+          sinoman: Number(document.getElementById('inSinoman').value || 0),
+          arisan: Number(document.getElementById('inArisan').value || 0),
+          dansos: dansosNominal
+        };
+        const total = details.kas + details.sampah + details.sinoman + details.arisan + details.dansos;
+        if (total <= 0) return alert('Total nominal harus lebih dari 0');
+
+        payload.title = `Iuran: ${nama}`;
+        payload.amount = total;
+        payload.category = 'Iuran Bulanan';
+        payload.details = details;
+      } else {
+        const judul = document.getElementById('judulKeluar').value.trim();
+        const nom = Number(document.getElementById('nominalKeluar').value || 0);
+        if (!judul || nom <= 0) return alert('Lengkapi keterangan dan nominal pengeluaran!');
+        payload.title = judul;
+        payload.amount = nom;
+        payload.category = document.getElementById('kategoriKeluar').value;
+      }
+
+      const btn = document.getElementById('btnSimpan');
+      btn.disabled = true;
+      btn.innerText = 'Menyimpan...';
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/transactions`, {
+          method: 'POST',
+          headers: { ...getHeaders(true), 'Prefer': 'return=minimal' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert('Gagal menyimpan: ' + (err.message || 'Akses ditolak'));
+        } else {
+          document.getElementById('namaWarga').value = '';
+          document.getElementById('judulKeluar').value = '';
+          document.getElementById('nominalKeluar').value = '';
+          document.getElementById('dansosTidak').checked = true;
+          document.getElementById('inDansos').value = '5000';
+          toggleDansosInput();
+          await muatData();
+        }
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+      btn.disabled = false;
+      btn.innerText = 'Simpan ke Buku Kas';
+    }
+
+    async function hapusData(id) {
+      if (!isAdminRole()) return alert('Hanya Ketua atau Bendahara yang dapat menghapus transaksi.');
+      if (!confirm('Hapus catatan transaksi ini?')) return;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/transactions?id=eq.${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: getHeaders()
+      });
+      if (!res.ok) {
+        alert('Gagal menghapus data. Periksa hak akses pengurus.');
+        return;
+      }
+      muatData();
+    }
+
+    cekSesi();
+  </script>
+</body>
+</html>
