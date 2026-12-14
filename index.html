@@ -842,21 +842,20 @@
     }
 
     function buildWargaKeyword(profileData, fallbackLabel) {
-      const parts = [
-        profileData && profileData.full_name,
-        profileData && profileData.username,
-        profileData && profileData.nama_warga,
-        profileData && profileData.name,
-        fallbackLabel
-      ]
-        .map(val => {
-          const s = String(val || '').trim();
-          if (!s) return '';
-          return s.includes('@') ? s.split('@')[0].replace(/[._-]+/g, ' ') : s;
-        })
-        .filter(Boolean);
+      const rawName = (
+        (profileData && (profileData.full_name || profileData.username || profileData.nama_warga || profileData.name)) ||
+        fallbackLabel ||
+        ''
+      ).trim();
 
-      return parts.join(' ').trim().toLowerCase();
+      const tanpaEmail = rawName.includes('@')
+        ? rawName.split('@')[0].replace(/[._-]+/g, ' ')
+        : rawName;
+
+      // Buang bagian alamat/blok di dalam tanda kurung (...) agar tidak ikut mencocokkan nama jalan tetangga
+      const tanpaKurung = tanpaEmail.replace(/\([^)]*\)/g, ' ');
+
+      return tanpaKurung.trim().toLowerCase();
     }
 
     async function cekSesi() {
@@ -958,32 +957,31 @@
       if (reload) location.reload();
     }
 
-    // Filter pencocokan "mengandung nama / LIKE" pada judul atau kategori transaksi
+    // Cocokkan nama warga pada judul transaksi (mengabaikan gelar & alamat/jalan tetangga)
     function cocokDenganWarga(item) {
       if (!wargaKeyword) return true;
 
-      const teksTransaksi = `${item.title || ''} ${item.category || ''}`
+      const judulTransaksi = String(item.title || '')
         .toLowerCase()
+        .replace(/\([^)]*\)/g, ' ')
         .replace(/[^a-z0-9\s]+/g, ' ')
         .trim();
 
-      const teksAkun = String(wargaKeyword)
+      const stopWords = [
+        'bpk', 'bapak', 'ibu', 'sdr', 'sdri',
+        'blok', 'jl', 'jalan', 'gang', 'gg', 'no', 'rt', 'rw',
+        'iuran', 'bulanan', 'warga'
+      ];
+
+      const kataNamaWarga = String(wargaKeyword)
         .toLowerCase()
         .replace(/[^a-z0-9\s]+/g, ' ')
-        .trim();
-
-      if (!teksAkun) return true;
-
-      const stopWords = ['bpk', 'bapak', 'ibu', 'sdr', 'sdri', 'blok', 'no', 'rt', 'rw', 'iuran', 'bulanan', 'warga'];
-      const kataKunci = teksAkun
         .split(/\s+/)
         .filter(tok => tok.length >= 2 && !stopWords.includes(tok));
 
-      if (!kataKunci.length) {
-        return teksTransaksi.includes(teksAkun);
-      }
+      if (!kataNamaWarga.length) return false;
 
-      return kataKunci.some(tok => teksTransaksi.includes(tok));
+      return kataNamaWarga.every(tok => judulTransaksi.includes(tok));
     }
 
     function getRincianPosTransaksi(item) {
