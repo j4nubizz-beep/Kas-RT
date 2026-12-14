@@ -364,7 +364,7 @@
       if (!clean) return '';
       if (clean.includes('@')) return clean;
       const slug = clean.replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '') || 'warga';
-      return `${slug}@rt01tambora.local`;
+      return `${slug}@rt01.local`;
     }
 
     function toMonthKey(dateStr) {
