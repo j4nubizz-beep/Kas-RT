@@ -381,7 +381,7 @@
     }
 
     function isAdminRole() {
-      return userRole === 'ketua' || userRole === 'bendahara';
+      return ['administrator', 'ketua', 'bendahara'].includes(userRole);
     }
 
     function switchTab(tabName) {
