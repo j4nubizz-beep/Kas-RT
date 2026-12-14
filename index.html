@@ -481,7 +481,7 @@
       box.className = 'info-box hidden';
 
       try {
-        const res = await fetch(`${SUPABASE_URL}/functions/v1/create-warga-user`, {
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/smooth-processor`, {
           method: 'POST',
           headers: getHeaders(true),
           body: JSON.stringify({
