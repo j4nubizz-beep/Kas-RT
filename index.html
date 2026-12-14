@@ -311,6 +311,14 @@
           <label class="field-label">Blok / No. Rumah (Opsional)</label>
           <input type="text" id="wargaBlok" placeholder="Contoh: Blok A1" />
 
+          <label class="field-label">Role / Jabatan Akun</label>
+          <select id="wargaRole" required>
+          <option value="warga" selected>Warga Biasa</option>
+          <option value="administrator">Administrator</option>
+          <option value="ketua">Ketua</option>
+          <option value="bendahara">Bendahara</option>
+          </select>
+          
           <label class="field-label">Password Warga (Minimal 6 karakter)</label>
           <input type="password" id="wargaPassword" placeholder="Buat kata sandi warga" minlength="6" required />
 
@@ -381,7 +389,7 @@
     }
 
     function isAdminRole() {
-      return ['administrator', 'ketua', 'bendahara'].includes(userRole);
+      return ['administrator', 'ketua', 'bendahara'].includes(String(userRole || '').toLowerCase());
     }
 
     function switchTab(tabName) {
@@ -467,54 +475,58 @@
 
     async function buatAkunWarga(e) {
       e.preventDefault();
-      if (!isAdminRole()) return alert('Hanya Ketua atau Bendahara yang boleh membuat akun warga.');
+  if (!isAdminRole()) return alert('Hanya pengurus/administrator yang boleh membuat akun.');
 
-      const usernameWarga = document.getElementById('wargaUsername').value.trim();
-      const fullName = document.getElementById('wargaFullName').value.trim();
-      const blokRumah = document.getElementById('wargaBlok').value.trim();
-      const passwordWarga = document.getElementById('wargaPassword').value;
+  const usernameWarga = document.getElementById('wargaUsername').value.trim();
+  const fullName = document.getElementById('wargaFullName').value.trim();
+  const blokRumah = document.getElementById('wargaBlok').value.trim();
+  const selectedRole = document.getElementById('wargaRole').value;
+  const passwordWarga = document.getElementById('wargaPassword').value;
 
-      const btn = document.getElementById('btnBuatAkunWarga');
-      const box = document.getElementById('hasilBuatAkun');
-      btn.disabled = true;
-      btn.innerText = 'Membuat Akun...';
-      box.className = 'info-box hidden';
+  const btn = document.getElementById('btnBuatAkunWarga');
+  const box = document.getElementById('hasilBuatAkun');
+  btn.disabled = true;
+  btn.innerText = 'Membuat Akun...';
+  box.className = 'info-box hidden';
 
-      try {
-        const res = await fetch(`${SUPABASE_URL}/functions/v1/smooth-processor`, {
-          method: 'POST',
-          headers: getHeaders(true),
-          body: JSON.stringify({
-            username: usernameWarga,
-            full_name: fullName,
-            blok_rumah: blokRumah,
-            password: passwordWarga
-          })
-        });
+  try {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/smooth-processor`, {
+      method: 'POST',
+      headers: getHeaders(true),
+      body: JSON.stringify({
+        username: usernameWarga,
+        full_name: fullName,
+        blok_rumah: blokRumah,
+        role: selectedRole,
+        password: passwordWarga
+      })
+    });
 
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          box.className = 'info-box info-error';
-          box.innerHTML = `<strong>Gagal membuat akun:</strong> ${escapeHtml(data.error || data.message || 'Periksa Edge Function create-warga-user')}`;
-        } else {
-          box.className = 'info-box info-success';
-          box.innerHTML = `
-            <strong>Akun warga berhasil dibuat!</strong><br/>
-            Username Login: <strong>${escapeHtml(usernameWarga)}</strong><br/>
-            Nama Warga: ${escapeHtml(fullName)}${blokRumah ? ` (${escapeHtml(blokRumah)})` : ''}
-          `;
-          document.getElementById('wargaUsername').value = '';
-          document.getElementById('wargaFullName').value = '';
-          document.getElementById('wargaBlok').value = '';
-          document.getElementById('wargaPassword').value = '';
-        }
-      } catch (err) {
-        box.className = 'info-box info-error';
-        box.innerHTML = `<strong>Error koneksi:</strong> ${escapeHtml(err.message)}`;
-      }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      box.className = 'info-box info-error';
+      box.innerHTML = `<strong>Gagal membuat akun:</strong> ${escapeHtml(data.error || data.message || 'Periksa Edge Function smooth-processor')}`;
+    } else {
+      box.className = 'info-box info-success';
+      box.innerHTML = `
+        <strong>Akun berhasil dibuat!</strong><br/>
+        Username Login: <strong>${escapeHtml(usernameWarga)}</strong><br/>
+        Nama Warga: ${escapeHtml(fullName)}${blokRumah ? ` (${escapeHtml(blokRumah)})` : ''}<br/>
+        Role: <strong>${escapeHtml(selectedRole)}</strong>
+      `;
+      document.getElementById('wargaUsername').value = '';
+      document.getElementById('wargaFullName').value = '';
+      document.getElementById('wargaBlok').value = '';
+      document.getElementById('wargaRole').value = 'warga';
+      document.getElementById('wargaPassword').value = '';
+    }
+  } catch (err) {
+    box.className = 'info-box info-error';
+    box.innerHTML = `<strong>Error koneksi:</strong> ${escapeHtml(err.message)}`;
+  }
 
-      btn.disabled = false;
-      btn.innerText = 'Buat Akun Warga';
+  btn.disabled = false;
+  btn.innerText = 'Buat Akun Warga';
     }
 
     function resetMasterForm() {
