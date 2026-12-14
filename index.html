@@ -882,4 +882,285 @@
           document.getElementById('statusUserPublik').innerText = 'Mode Publik';
         }
       } catch (e) {
-        console.error('Error
+        console.error('Error cek sesi:', e);
+        document.getElementById('authArea').innerHTML = `<button onclick="toggleLogin()" class="btn-login">Login</button>`;
+        document.getElementById('statusUserPublik').innerText = 'Mode Publik';
+      }
+
+      applyRoleVisibility();
+      updatePeriodeLabels();
+      hitungTotalIuran();
+      await muatData();
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnMasuk');
+      btn.disabled = true;
+      btn.innerText = 'Memproses...';
+      try {
+        const rawUserInput = document.getElementById('usernameLogin').value.trim();
+        const authIdentifier = toLoginIdentifier(rawUserInput);
+
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+          method: 'POST',
+          headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: authIdentifier,
+            password: document.getElementById('password').value
+          })
+        });
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          alert('Login gagal: ' + (result.error_description || result.msg || 'Periksa username dan kata sandi'));
+        } else {
+          accessToken = result.access_token;
+          userId = result.user.id;
+          userDisplayLabel = rawUserInput;
+          localStorage.setItem('rt_token', accessToken);
+          localStorage.setItem('rt_uid', userId);
+          localStorage.setItem('rt_label', userDisplayLabel);
+          document.getElementById('loginBox').classList.add('hidden');
+          document.getElementById('password').value = '';
+          await cekSesi();
+        }
+      } catch (err) {
+        alert('Gagal terhubung: ' + err.message);
+      }
+      btn.disabled = false;
+      btn.innerText = 'Login';
+    }
+
+    function handleLogout(reload = true) {
+      localStorage.removeItem('rt_token');
+      localStorage.removeItem('rt_uid');
+      localStorage.removeItem('rt_label');
+      accessToken = null;
+      userId = null;
+      userDisplayLabel = null;
+      userRole = 'publik';
+      wargaKeyword = '';
+      if (reload) location.reload();
+    }
+
+    function cocokDenganWarga(item) {
+      if (!wargaKeyword) return true;
+      const hay = `${item.title || ''} ${item.category || ''}`.toLowerCase();
+      if (hay.includes(wargaKeyword)) return true;
+
+      const tokens = wargaKeyword.split(/\s+/).filter(t => t.length >= 3 && !['bpk', 'ibu', 'sdr', 'blok'].includes(t));
+      return tokens.length > 0 && tokens.every(tok => hay.includes(tok));
+    }
+
+    function renderTransaksiHtml(items, emptyMessage, showDelete) {
+      if (!items || items.length === 0) {
+        return `<p style="padding: 24px; text-align: center; color: #94a3b8; font-size: 14px;">${escapeHtml(emptyMessage)}</p>`;
+      }
+
+      return items.map(item => {
+        const amt = Number(item.amount || 0);
+        const tgl = new Date(item.created_at).toLocaleDateString('id-ID', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        });
+        const tombolHapus = showDelete
+          ? `<button onclick="hapusData('${escapeHtml(item.id)}')" class="btn-hapus">Hapus</button>`
+          : '';
+
+        let badges = '';
+        if (item.type === 'pemasukan' && item.details) {
+          const d = item.details;
+          const dansosNominal = Number(d.dansos || 0);
+          badges = `<div class="badge-wrap">
+            ${d.kas > 0 ? `<span class="badge">Kas: ${formatRp(d.kas)}</span>` : ''}
+            ${d.sampah > 0 ? `<span class="badge">Sampah: ${formatRp(d.sampah)}</span>` : ''}
+            ${d.sinoman > 0 ? `<span class="badge">Sinoman: ${formatRp(d.sinoman)}</span>` : `<span class="badge" style="color:#94a3b8;">Non-Sinoman</span>`}
+            ${d.arisan > 0 ? `<span class="badge">Arisan: ${formatRp(d.arisan)}</span>` : `<span class="badge" style="color:#94a3b8;">Non-Arisan</span>`}
+            ${dansosNominal > 0 ? `<span class="badge">Dansos: ${formatRp(dansosNominal)}</span>` : ''}
+          </div>`;
+        }
+
+        return `
+          <div class="item">
+            <div>
+              <p class="item-title">${escapeHtml(item.title)}</p>
+              <p class="item-meta">${escapeHtml(tgl)} • ${escapeHtml(item.category)}</p>
+              ${badges}
+            </div>
+            <div style="text-align: right; white-space: nowrap;">
+              <span style="font-weight: 600; font-size: 14px;" class="${item.type === 'pemasukan' ? 'text-blue' : 'text-red'}">
+                ${item.type === 'pemasukan' ? '+' : '-'} ${formatRp(amt)}
+              </span>
+              ${tombolHapus}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderDashboard() {
+      updatePeriodeLabels();
+
+      let globalMasuk = 0, globalKeluar = 0;
+      for (const item of semuaTransaksi) {
+        const amt = Number(item.amount || 0);
+        if (item.type === 'pemasukan') globalMasuk += amt;
+        else globalKeluar += amt;
+      }
+
+      const monthItems = selectedMonth === 'ALL'
+        ? semuaTransaksi
+        : semuaTransaksi.filter(item => toMonthKey(item.created_at) === selectedMonth);
+
+      let periodeMasuk = 0, periodeKeluar = 0;
+      let posPeriode = { kas: 0, sampah: 0, sinoman: 0, arisan: 0, dansos: 0 };
+
+      for (const item of monthItems) {
+        const amt = Number(item.amount || 0);
+        if (item.type === 'pemasukan') {
+          periodeMasuk += amt;
+          if (item.details) {
+            posPeriode.kas += Number(item.details.kas || 0);
+            posPeriode.sampah += Number(item.details.sampah || 0);
+            posPeriode.sinoman += Number(item.details.sinoman || 0);
+            posPeriode.arisan += Number(item.details.arisan || 0);
+            posPeriode.dansos += Number(item.details.dansos || 0);
+          } else {
+            posPeriode.kas += amt;
+          }
+        } else {
+          periodeKeluar += amt;
+        }
+      }
+
+      document.getElementById('saldoGlobal').innerText = formatRp(globalMasuk - globalKeluar);
+      document.getElementById('saldoBulanIni').innerText = formatRp(periodeMasuk - periodeKeluar);
+      document.getElementById('masukBulanIni').innerText = formatRp(periodeMasuk);
+      document.getElementById('keluarBulanIni').innerText = formatRp(periodeKeluar);
+
+      document.getElementById('rekapKas').innerText = formatRp(posPeriode.kas);
+      document.getElementById('rekapSampah').innerText = formatRp(posPeriode.sampah);
+      document.getElementById('rekapSinoman').innerText = formatRp(posPeriode.sinoman);
+      document.getElementById('rekapArisan').innerText = formatRp(posPeriode.arisan);
+      document.getElementById('rekapDansos').innerText = formatRp(posPeriode.dansos);
+
+      if (isAdminRole()) {
+        const adminItems = searchQuery
+          ? monthItems.filter(item => `${item.title || ''} ${item.category || ''}`.toLowerCase().includes(searchQuery))
+          : monthItems;
+        const emptyMsg = searchQuery
+          ? `Tidak ditemukan transaksi untuk pencarian "${searchQuery}".`
+          : (selectedMonth !== 'ALL' ? `Tidak ada transaksi pada ${formatMonthLabel(selectedMonth)}.` : 'Belum ada catatan transaksi.');
+        document.getElementById('listTransaksiAdmin').innerHTML = renderTransaksiHtml(adminItems, emptyMsg, true);
+      } else {
+        const targetItems = userRole === 'warga' ? monthItems.filter(cocokDenganWarga) : monthItems;
+        const emptyMsg = userRole === 'warga'
+          ? `Belum ada catatan iuran atas nama Anda pada ${formatMonthLabel(selectedMonth)}.`
+          : (selectedMonth !== 'ALL' ? `Tidak ada transaksi pada ${formatMonthLabel(selectedMonth)}.` : 'Belum ada catatan kas.');
+        document.getElementById('listTransaksiPublik').innerHTML = renderTransaksiHtml(targetItems, emptyMsg, false);
+      }
+    }
+
+    async function muatData() {
+      const targetEl = isAdminRole()
+        ? document.getElementById('listTransaksiAdmin')
+        : document.getElementById('listTransaksiPublik');
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/transactions?select=*&order=created_at.desc`, {
+          headers: getHeaders()
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          targetEl.innerHTML = `<p style="padding: 24px; text-align: center; color: #e11d48; font-size: 13px;">Error (${res.status}): ${escapeHtml(data.message || data.hint || 'Gagal mengambil data')}</p>`;
+          return;
+        }
+
+        semuaTransaksi = Array.isArray(data) ? data : [];
+        populateMonthFilter(semuaTransaksi);
+        renderDashboard();
+      } catch (err) {
+        targetEl.innerHTML = `<p style="padding: 24px; text-align: center; color: #e11d48; font-size: 13px;">Koneksi gagal: ${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    async function tambahTransaksi(e) {
+      e.preventDefault();
+      if (!isAdminRole()) return alert('Hanya Ketua atau Bendahara yang dapat mencatat transaksi.');
+
+      const jenis = document.getElementById('jenis').value;
+      let payload = { rt_slug: 'rt-01-rw-13-tambora', type: jenis, recorded_by: userId };
+
+      if (jenis === 'pemasukan') {
+        const nama = document.getElementById('namaWarga').value.trim();
+        if (!nama) return alert('Isi nama warga terlebih dahulu!');
+        const dansosNominal = isDansosAktif() ? Number(document.getElementById('inDansos').value || 0) : 0;
+
+        const details = {
+          kas: Number(document.getElementById('inKas').value || 0),
+          sampah: Number(document.getElementById('inSampah').value || 0),
+          sinoman: Number(document.getElementById('inSinoman').value || 0),
+          arisan: Number(document.getElementById('inArisan').value || 0),
+          dansos: dansosNominal
+        };
+        const total = details.kas + details.sampah + details.sinoman + details.arisan + details.dansos;
+        if (total <= 0) return alert('Total nominal harus lebih dari 0');
+
+        payload.title = `Iuran: ${nama}`;
+        payload.amount = total;
+        payload.category = 'Iuran Bulanan';
+        payload.details = details;
+      } else {
+        const judul = document.getElementById('judulKeluar').value.trim();
+        const nom = Number(document.getElementById('nominalKeluar').value || 0);
+        if (!judul || nom <= 0) return alert('Lengkapi keterangan dan nominal pengeluaran!');
+        payload.title = judul;
+        payload.amount = nom;
+        payload.category = document.getElementById('kategoriKeluar').value;
+      }
+
+      const btn = document.getElementById('btnSimpan');
+      btn.disabled = true;
+      btn.innerText = 'Menyimpan...';
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/transactions`, {
+          method: 'POST',
+          headers: { ...getHeaders(true), 'Prefer': 'return=minimal' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert('Gagal menyimpan: ' + (err.message || 'Akses ditolak'));
+        } else {
+          document.getElementById('namaWarga').value = '';
+          document.getElementById('judulKeluar').value = '';
+          document.getElementById('nominalKeluar').value = '';
+          document.getElementById('dansosTidak').checked = true;
+          document.getElementById('inDansos').value = '5000';
+          toggleDansosInput();
+          await muatData();
+        }
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+      btn.disabled = false;
+      btn.innerText = 'Simpan ke Buku Kas';
+    }
+
+    async function hapusData(id) {
+      if (!isAdminRole()) return alert('Hanya Ketua atau Bendahara yang dapat menghapus transaksi.');
+      if (!confirm('Hapus catatan transaksi ini?')) return;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/transactions?id=eq.${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: getHeaders()
+      });
+      if (!res.ok) {
+        alert('Gagal menghapus data. Periksa hak akses pengurus.');
+        return;
+      }
+      muatData();
+    }
+
+    cekSesi();
+  </script>
+</body>
+</html>
