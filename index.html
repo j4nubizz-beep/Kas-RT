@@ -165,7 +165,7 @@
       </div>
     </div>
 
-    <!-- HALAMAN 2: MENU TRANSAKSI (Khusus Ketua & Bendahara) -->
+    <!-- HALAMAN 2: MENU TRANSAKSI (Khusus Pengurus) -->
     <div id="pageTransaksi" class="page-stack hidden">
       <form id="adminForm" onsubmit="tambahTransaksi(event)" class="card admin-box">
         <h2 style="font-size: 14px; color: #065f46; margin-bottom: 6px;">➕ Catat Transaksi Kas Baru</h2>
@@ -252,7 +252,7 @@
       </div>
     </div>
 
-    <!-- HALAMAN 3: MENU MASTER WARGA (Khusus Ketua & Bendahara) -->
+    <!-- HALAMAN 3: MENU MASTER WARGA (Khusus Pengurus) -->
     <div id="pageMaster" class="page-stack hidden">
       <section class="card master-box">
         <h2 style="font-size: 15px; color: #0369a1; margin-bottom: 4px;">👥 Master Data Warga & Nominal Iuran</h2>
@@ -842,13 +842,21 @@
     }
 
     function buildWargaKeyword(profileData, fallbackLabel) {
-      const rawName = (profileData && (profileData.full_name || profileData.username || profileData.nama_warga || profileData.name)) || '';
-      if (rawName.trim()) return rawName.trim().toLowerCase();
-      if (fallbackLabel) {
-        const base = fallbackLabel.includes('@') ? fallbackLabel.split('@')[0] : fallbackLabel;
-        return base.replace(/[._-]+/g, ' ').trim().toLowerCase();
-      }
-      return '';
+      const parts = [
+        profileData && profileData.full_name,
+        profileData && profileData.username,
+        profileData && profileData.nama_warga,
+        profileData && profileData.name,
+        fallbackLabel
+      ]
+        .map(val => {
+          const s = String(val || '').trim();
+          if (!s) return '';
+          return s.includes('@') ? s.split('@')[0].replace(/[._-]+/g, ' ') : s;
+        })
+        .filter(Boolean);
+
+      return parts.join(' ').trim().toLowerCase();
     }
 
     async function cekSesi() {
@@ -950,13 +958,32 @@
       if (reload) location.reload();
     }
 
+    // Filter pencocokan "mengandung nama / LIKE" pada judul atau kategori transaksi
     function cocokDenganWarga(item) {
       if (!wargaKeyword) return true;
-      const hay = `${item.title || ''} ${item.category || ''}`.toLowerCase();
-      if (hay.includes(wargaKeyword)) return true;
 
-      const tokens = wargaKeyword.split(/\s+/).filter(t => t.length >= 3 && !['bpk', 'ibu', 'sdr', 'blok'].includes(t));
-      return tokens.length > 0 && tokens.every(tok => hay.includes(tok));
+      const teksTransaksi = `${item.title || ''} ${item.category || ''}`
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]+/g, ' ')
+        .trim();
+
+      const teksAkun = String(wargaKeyword)
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]+/g, ' ')
+        .trim();
+
+      if (!teksAkun) return true;
+
+      const stopWords = ['bpk', 'bapak', 'ibu', 'sdr', 'sdri', 'blok', 'no', 'rt', 'rw', 'iuran', 'bulanan', 'warga'];
+      const kataKunci = teksAkun
+        .split(/\s+/)
+        .filter(tok => tok.length >= 2 && !stopWords.includes(tok));
+
+      if (!kataKunci.length) {
+        return teksTransaksi.includes(teksAkun);
+      }
+
+      return kataKunci.some(tok => teksTransaksi.includes(tok));
     }
 
     function getRincianPosTransaksi(item) {
@@ -999,7 +1026,7 @@
 
       const win = window.open('', '_blank', 'width=680,height=780');
       if (!win) {
-        alert('Popup diblokir browser. Izinkan popup atau gunakan tombol "Unduh PDF".');
+        alert('Popup diblokir browser. Izinkan popup atau gunakan tombol "⬇ PDF".');
         return;
       }
 
@@ -1244,7 +1271,7 @@
           ? `<button onclick="hapusData('${escapeHtml(item.id)}')" class="btn-hapus">Hapus</button>`
           : '';
 
-        const tombolPdf = (showPdfForWarga && item.type === 'pemasukan')
+        const tombolPdf = (showPdfForWarga && String(item.type || '').toLowerCase() === 'pemasukan')
           ? `
             <button type="button" onclick="cetakBuktiPdf('${escapeHtml(item.id)}')" class="btn-pdf" title="Cetak bukti pembayaran PDF">🖨️ Cetak PDF</button>
             <button type="button" onclick="unduhBuktiPdf('${escapeHtml(item.id)}')" class="btn-pdf-alt" title="Unduh langsung file PDF">⬇ PDF</button>
@@ -1252,7 +1279,7 @@
           : '';
 
         let badges = '';
-        if (item.type === 'pemasukan' && item.details) {
+        if (String(item.type || '').toLowerCase() === 'pemasukan' && item.details) {
           const d = item.details;
           const dansosNominal = Number(d.dansos || 0);
           badges = `<div class="badge-wrap">
@@ -1264,6 +1291,8 @@
           </div>`;
         }
 
+        const isMasuk = String(item.type || '').toLowerCase() === 'pemasukan';
+
         return `
           <div class="item">
             <div class="item-main">
@@ -1273,8 +1302,8 @@
             </div>
             <div class="item-side">
               <div style="text-align: right; white-space: nowrap;">
-                <span style="font-weight: 600; font-size: 14px;" class="${item.type === 'pemasukan' ? 'text-blue' : 'text-red'}">
-                  ${item.type === 'pemasukan' ? '+' : '-'} ${formatRp(amt)}
+                <span style="font-weight: 600; font-size: 14px;" class="${isMasuk ? 'text-blue' : 'text-red'}">
+                  ${isMasuk ? '+' : '-'} ${formatRp(amt)}
                 </span>
                 ${tombolHapus}
               </div>
@@ -1290,7 +1319,7 @@
       let globalMasuk = 0, globalKeluar = 0;
       for (const item of semuaTransaksi) {
         const amt = Number(item.amount || 0);
-        if (item.type === 'pemasukan') globalMasuk += amt;
+        if (String(item.type || '').toLowerCase() === 'pemasukan') globalMasuk += amt;
         else globalKeluar += amt;
       }
 
@@ -1303,7 +1332,7 @@
 
       for (const item of monthItems) {
         const amt = Number(item.amount || 0);
-        if (item.type === 'pemasukan') {
+        if (String(item.type || '').toLowerCase() === 'pemasukan') {
           periodeMasuk += amt;
           if (item.details) {
             posPeriode.kas += Number(item.details.kas || 0);
@@ -1341,7 +1370,7 @@
       } else {
         const isWargaLoggedIn = userRole === 'warga';
         const targetItems = isWargaLoggedIn
-          ? monthItems.filter(item => item.type === 'pemasukan' && cocokDenganWarga(item))
+          ? monthItems.filter(item => String(item.type || '').toLowerCase() === 'pemasukan' && cocokDenganWarga(item))
           : monthItems;
         const emptyMsg = isWargaLoggedIn
           ? `Belum ada catatan pembayaran atas nama Anda pada ${formatMonthLabel(selectedMonth)}.`
@@ -1354,9 +1383,14 @@
       const targetEl = isAdminRole()
         ? document.getElementById('listTransaksiAdmin')
         : document.getElementById('listTransaksiPublik');
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10000);
+
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/transactions?select=*&order=created_at.desc`, {
-          headers: getHeaders()
+          headers: getHeaders(),
+          signal: controller.signal
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
@@ -1368,7 +1402,12 @@
         populateMonthFilter(semuaTransaksi);
         renderDashboard();
       } catch (err) {
-        targetEl.innerHTML = `<p style="padding: 24px; text-align: center; color: #e11d48; font-size: 13px;">Koneksi gagal: ${escapeHtml(err.message)}</p>`;
+        const pesan = err.name === 'AbortError'
+          ? 'Waktu tunggu habis (10 detik). Periksa koneksi internet atau status proyek Supabase.'
+          : `Koneksi gagal: ${err.message}`;
+        targetEl.innerHTML = `<p style="padding: 24px; text-align: center; color: #e11d48; font-size: 13px;">${escapeHtml(pesan)}</p>`;
+      } finally {
+        clearTimeout(timer);
       }
     }
 
