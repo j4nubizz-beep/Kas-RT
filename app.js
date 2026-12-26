@@ -741,7 +741,7 @@ function populateMonthFilter(transactions) {
 
 function updatePeriodeLabels() {
   const label = formatMonthLabel(selectedMonth);
-  document.getElementById('labelBulanBerjalan').innerText = label;
+  document.querySelectorAll('.label-bulan-badge').forEach(el => { el.innerText = label; });
   document.getElementById('labelSaldoBulan').innerText = `💼 Saldo Kas (${label})`;
   document.getElementById('labelMasukBulan').innerText = `📈 Saldo Pemasukan (${label})`;
   document.getElementById('labelKeluarBulan').innerText = `📉 Saldo Pengeluaran (${label})`;
@@ -1026,6 +1026,7 @@ function renderDashboard() {
 
   let periodeMasuk = 0, periodeKeluar = 0;
   let posPeriode = { kas: 0, sampah: 0, sinoman: 0, arisan: 0, dansos: 0, denda: 0 };
+  let keluarPeriode = { kas: 0, sampah: 0, sinoman: 0, arisan: 0, dansos: 0, denda: 0 };
 
   for (const item of monthItems) {
     const amt = Number(item.amount || 0);
@@ -1043,6 +1044,13 @@ function renderDashboard() {
       }
     } else {
       periodeKeluar += amt;
+      const cat = String(item.category || '').toLowerCase();
+      if (cat.includes('sampah')) keluarPeriode.sampah += amt;
+      else if (cat.includes('sinoman')) keluarPeriode.sinoman += amt;
+      else if (cat.includes('arisan')) keluarPeriode.arisan += amt;
+      else if (cat.includes('dansos')) keluarPeriode.dansos += amt;
+      else if (cat.includes('denda')) keluarPeriode.denda += amt;
+      else keluarPeriode.kas += amt;
     }
   }
 
@@ -1057,6 +1065,20 @@ function renderDashboard() {
   document.getElementById('rekapArisan').innerText = formatRp(posPeriode.arisan);
   document.getElementById('rekapDansos').innerText = formatRp(posPeriode.dansos);
   document.getElementById('rekapDenda').innerText = formatRp(posPeriode.denda);
+
+  const posKeys = ['kas', 'sampah', 'sinoman', 'arisan', 'dansos', 'denda'];
+  const capMap = { kas: 'Kas', sampah: 'Sampah', sinoman: 'Sinoman', arisan: 'Arisan', dansos: 'Dansos', denda: 'Denda' };
+  for (const k of posKeys) {
+    const cap = capMap[k];
+    const keluarEl = document.getElementById(`keluarPos${cap}`);
+    const sisaEl = document.getElementById(`sisaPos${cap}`);
+    if (keluarEl) keluarEl.innerText = formatRp(keluarPeriode[k]);
+    if (sisaEl) {
+      const sisa = posPeriode[k] - keluarPeriode[k];
+      sisaEl.innerText = `Sisa: ${formatRp(sisa)}`;
+      sisaEl.style.color = sisa < 0 ? '#be123c' : '#64748b';
+    }
+  }
 
   if (isAdminRole()) {
     const adminItems = searchQuery
