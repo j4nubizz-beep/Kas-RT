@@ -170,6 +170,12 @@ function canManageTarifMaster() {
   return ['ketua', 'administrator'].includes(String(userRole || '').toLowerCase());
 }
 
+let daftarPengumumanList = [];
+
+function canManageAnnouncements() {
+  return ['ketua', 'administrator'].includes(String(userRole || '').toLowerCase());
+}
+
 function switchTab(tabName) {
   if (!isAdminRole()) {
     tabName = 'ringkasan';
