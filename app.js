@@ -978,7 +978,7 @@ function renderTransaksiHtml(items, emptyMessage, showDelete, showPdfForWarga = 
         ${dansosNominal > 0 ? `<span class="badge">Dansos: ${formatRp(dansosNominal)}${dansosKet ? ` (${escapeHtml(dansosKet)})` : ''}</span>` : ''}
         ${dendaNominal > 0 ? `<span class="badge">Denda: ${formatRp(dendaNominal)}${dendaKet ? ` (${escapeHtml(dendaKet)})` : ''}</span>` : ''}
       </div>`;
-    } else if (!isMasuk && item.details) {
+    } else if (!isMasuk && item.details && showDelete) {
       const d = item.details;
       const penerima = String(d.penerima || '').trim();
       const hasSig = Boolean(d.signature_url || d.signature_data);

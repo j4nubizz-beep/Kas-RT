@@ -26,11 +26,18 @@ async function fetchImageAsDataUrl(url) {
   }
 }
 
+function canPrintExpenseReceipt() {
+  return typeof isAdminRole === 'function' && isAdminRole();
+}
+
 function cetakBuktiPdf(id) {
   const item = semuaTransaksi.find(t => String(t.id) === String(id));
   if (!item) return alert('Data transaksi tidak ditemukan.');
 
   const isKeluar = String(item.type || '').toLowerCase() === 'pengeluaran';
+  if (isKeluar && !canPrintExpenseReceipt()) {
+    return alert('Akses ditolak: bukti pengeluaran dan tanda tangan hanya untuk pengurus.');
+  }
   const d = getRincianPosTransaksi(item);
   const sigSrc = getSignatureSource(d);
   const amt = Number(item.amount || 0);
@@ -195,12 +202,15 @@ async function unduhBuktiPdf(id) {
   const item = semuaTransaksi.find(t => String(t.id) === String(id));
   if (!item) return alert('Data transaksi tidak ditemukan.');
 
+  const isKeluar = String(item.type || '').toLowerCase() === 'pengeluaran';
+  if (isKeluar && !canPrintExpenseReceipt()) {
+    return alert('Akses ditolak: bukti pengeluaran dan tanda tangan hanya untuk pengurus.');
+  }
+
   if (!window.jspdf || !window.jspdf.jsPDF) {
     cetakBuktiPdf(id);
     return;
   }
-
-  const isKeluar = String(item.type || '').toLowerCase() === 'pengeluaran';
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: 'mm', format: 'a5' });
   const d = getRincianPosTransaksi(item);
