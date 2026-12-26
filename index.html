@@ -36,10 +36,13 @@
       <button type="button" id="tabMaster" class="tab-btn" onclick="switchTab('master')">👥 Master Warga</button>
       <button type="button" id="tabAkunWarga" class="tab-btn" onclick="switchTab('akun')">🔑 Akun Warga</button>
       <button type="button" id="tabTarif" class="tab-btn hidden" onclick="switchTab('tarif')">⚙️ Tarif Default</button>
+      <button type="button" id="tabPengumuman" class="tab-btn hidden" onclick="switchTab('pengumuman')">📢 Pengumuman</button>
     </nav>
 
     <!-- HALAMAN 1: RINGKASAN KAS -->
     <div id="pageRingkasan" class="page-stack">
+      <div id="pengumumanBanner" class="announcement-banner hidden"></div>
+
       <div class="card filter-bar">
         <div>
           <p style="font-size: 13px; font-weight: 700; color: #0f172a;">🗓️ Filter Periode Laporan</p>
@@ -97,7 +100,7 @@
           <div class="pos-card"><p class="pos-title">Dansos</p><p id="keluarPosDansos" class="pos-val text-red">Rp 0</p><p id="sisaPosDansos" class="stat-sub">Sisa: Rp 0</p></div>
           <div class="pos-card"><p class="pos-title">Denda</p><p id="keluarPosDenda" class="pos-val text-red">Rp 0</p></div>
         </div>
-        <p class="pos-note">* Jika sisa tiap pos dana minus akan diambilkan dari Kas, jika sisa tiap pos dana surplus akan dimasukkan Kas.</p>
+        <p class="pos-note">* Jika sisa tiap pos dana minus akan diambilkan Kas, jika lebih dana akan dimasukkan Kas.</p>
       </div>
 
       <div id="riwayatPublikWargaCard" class="card" style="padding: 0; overflow: hidden;">
