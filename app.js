@@ -2,20 +2,20 @@
 const SUPABASE_URL = 'https://azrzmfceaqxcgrrfxafa.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_X1SZgRTSVjri36d6Q9gR9w_fV1EqLZp';
 const RT_SLUG = 'rt-01-rw-13-tambora';
-const SIGNATURE_BUCKET = 'signatures'; // Buat bucket publik bernama "signatures" di Supabase Storage
+const SIGNATURE_BUCKET = 'signatures';
 
 let accessToken = localStorage.getItem('rt_token') || null;
 let userId = localStorage.getItem('rt_uid') || null;
 let userDisplayLabel = localStorage.getItem('rt_label') || null;
 let userRole = 'publik'; // 'publik' | 'warga' | 'ketua' | 'bendahara' | 'administrator'
-let activeTab = 'ringkasan'; // 'ringkasan' | 'transaksi' | 'master' | 'akun' | 'tarif'
+let activeTab = 'ringkasan'; // 'ringkasan' | 'transaksi' | 'master' | 'akun' | 'tarif' | 'pengumuman'
 let wargaKeyword = '';
 let searchQuery = '';
 let semuaTransaksi = [];
 let masterWargaList = [];
+let daftarPengumumanList = [];
 let tarifMaster = { dansos: 5000, denda: 20000 };
 
-// State tanda tangan digital pengeluaran
 let sigHasStroke = false;
 let sigDrawing = false;
 
@@ -170,8 +170,6 @@ function canManageTarifMaster() {
   return ['ketua', 'administrator'].includes(String(userRole || '').toLowerCase());
 }
 
-let daftarPengumumanList = [];
-
 function canManageAnnouncements() {
   return ['ketua', 'administrator'].includes(String(userRole || '').toLowerCase());
 }
@@ -183,6 +181,8 @@ function switchTab(tabName) {
     tabName = 'ringkasan';
   } else if (tabName === 'tarif' && !canManageTarifMaster()) {
     tabName = 'ringkasan';
+  } else if (tabName === 'pengumuman' && !canManageAnnouncements()) {
+    tabName = 'ringkasan';
   }
 
   activeTab = tabName;
@@ -192,17 +192,22 @@ function switchTab(tabName) {
   document.getElementById('tabMaster').classList.toggle('active', tabName === 'master');
   document.getElementById('tabAkunWarga').classList.toggle('active', tabName === 'akun');
   document.getElementById('tabTarif').classList.toggle('active', tabName === 'tarif');
+  document.getElementById('tabPengumuman').classList.toggle('active', tabName === 'pengumuman');
 
   document.getElementById('pageRingkasan').classList.toggle('hidden', tabName !== 'ringkasan');
   document.getElementById('pageTransaksi').classList.toggle('hidden', tabName !== 'transaksi');
   document.getElementById('pageMaster').classList.toggle('hidden', tabName !== 'master');
   document.getElementById('pageAkunWarga').classList.toggle('hidden', tabName !== 'akun');
   document.getElementById('pageTarif').classList.toggle('hidden', tabName !== 'tarif');
+  document.getElementById('pagePengumuman').classList.toggle('hidden', tabName !== 'pengumuman');
 
   if (tabName !== 'transaksi') {
     document.getElementById('dropdownWarga').classList.add('hidden');
   } else {
     initSignaturePad();
+  }
+  if (tabName === 'pengumuman' && canManageAnnouncements()) {
+    renderDaftarPengumuman();
   }
   renderDashboard();
 }
@@ -211,10 +216,12 @@ function applyRoleVisibility() {
   const admin = isAdminRole();
   const canAkun = canManageAccounts();
   const canTarif = canManageTarifMaster();
+  const canAnn = canManageAnnouncements();
 
   document.getElementById('adminNav').classList.toggle('hidden', !admin);
   document.getElementById('tabAkunWarga').classList.toggle('hidden', !canAkun);
   document.getElementById('tabTarif').classList.toggle('hidden', !canTarif);
+  document.getElementById('tabPengumuman').classList.toggle('hidden', !canAnn);
   document.getElementById('riwayatPublikWargaCard').classList.toggle('hidden', admin);
 
   if (!admin) {
@@ -224,9 +231,11 @@ function applyRoleVisibility() {
     document.getElementById('pageMaster').classList.add('hidden');
     document.getElementById('pageAkunWarga').classList.add('hidden');
     document.getElementById('pageTarif').classList.add('hidden');
+    document.getElementById('pagePengumuman').classList.add('hidden');
   } else {
     if (activeTab === 'akun' && !canAkun) activeTab = 'ringkasan';
     if (activeTab === 'tarif' && !canTarif) activeTab = 'ringkasan';
+    if (activeTab === 'pengumuman' && !canAnn) activeTab = 'ringkasan';
     switchTab(activeTab || 'ringkasan');
   }
 }
@@ -339,6 +348,131 @@ async function simpanTarifMaster(e) {
 
   btn.disabled = false;
   btn.innerText = 'Simpan Tarif Default';
+}
+
+async function muatPengumuman() {
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/announcements?rt_slug=eq.${encodeURIComponent(RT_SLUG)}&select=*&order=created_at.desc`,
+      { headers: getHeaders() }
+    );
+    const data = await res.json().catch(() => []);
+    if (res.ok && Array.isArray(data)) {
+      daftarPengumumanList = data;
+      renderPengumumanBanner();
+      if (canManageAnnouncements()) renderDaftarPengumuman();
+    }
+  } catch (err) {
+    console.error('Gagal memuat pengumuman:', err);
+  }
+}
+
+function renderPengumumanBanner() {
+  const banner = document.getElementById('pengumumanBanner');
+  if (!banner) return;
+  const aktif = daftarPengumumanList.filter(p => p.is_active);
+  if (!aktif.length) {
+    banner.classList.add('hidden');
+    banner.innerHTML = '';
+    return;
+  }
+  const top = aktif[0];
+  const tgl = new Date(top.updated_at || top.created_at).toLocaleDateString('id-ID', {
+    day: 'numeric', month: 'short', year: 'numeric'
+  });
+  banner.innerHTML = `
+    <div class="announcement-head">
+      <span class="announcement-tag">📢 Pengumuman RT</span>
+      <span style="font-size: 11px; color: #92400e;">${escapeHtml(tgl)}${aktif.length > 1 ? ` • +${aktif.length - 1} lainnya` : ''}</span>
+    </div>
+    <p class="announcement-title">${escapeHtml(top.title)}</p>
+    <p class="announcement-body">${escapeHtml(top.body)}</p>
+  `;
+  banner.classList.remove('hidden');
+}
+
+function resetPengumumanForm() {
+  document.getElementById('pengumumanEditId').value = '';
+  document.getElementById('pJudul').value = '';
+  document.getElementById('pIsi').value = '';
+  document.getElementById('pAktif').checked = true;
+  document.getElementById('btnSimpanPengumuman').innerText = 'Simpan Pengumuman';
+  document.getElementById('btnBatalEditPengumuman').classList.add('hidden');
+}
+
+function editPengumuman(id) {
+  const p = daftarPengumumanList.find(item => String(item.id) === String(id));
+  if (!p) return;
+  document.getElementById('pengumumanEditId').value = p.id;
+  document.getElementById('pJudul').value = p.title || '';
+  document.getElementById('pIsi').value = p.body || '';
+  document.getElementById('pAktif').checked = Boolean(p.is_active);
+  document.getElementById('btnSimpanPengumuman').innerText = 'Perbarui Pengumuman';
+  document.getElementById('btnBatalEditPengumuman').classList.remove('hidden');
+}
+
+function renderDaftarPengumuman() {
+  const wrap = document.getElementById('daftarPengumuman');
+  if (!wrap) return;
+  if (!daftarPengumumanList.length) {
+    wrap.innerHTML = '<p style="font-size: 12px; color: #64748b; padding: 8px 0;">Belum ada pengumuman.</p>';
+    return;
+  }
+  wrap.innerHTML = daftarPengumumanList.map(p => `
+    <div class="announcement-item">
+      <div>
+        <p class="dropdown-name">${escapeHtml(p.title)} <span class="announcement-tag">${p.is_active ? 'Aktif' : 'Nonaktif'}</span></p>
+        <p class="dropdown-sub" style="white-space: pre-line;">${escapeHtml(p.body)}</p>
+      </div>
+      <div style="white-space: nowrap;">
+        <button type="button" onclick="editPengumuman('${escapeHtml(p.id)}')" class="btn-sm-edit">Edit</button>
+        <button type="button" onclick="hapusPengumuman('${escapeHtml(p.id)}')" class="btn-sm-del">Hapus</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function simpanPengumuman(e) {
+  e.preventDefault();
+  if (!canManageAnnouncements()) return alert('Hanya Ketua atau Administrator yang dapat mengelola pengumuman.');
+
+  const editId = document.getElementById('pengumumanEditId').value.trim();
+  const payload = {
+    rt_slug: RT_SLUG,
+    title: document.getElementById('pJudul').value.trim(),
+    body: document.getElementById('pIsi').value.trim(),
+    is_active: document.getElementById('pAktif').checked,
+    updated_at: new Date().toISOString(),
+    ...(editId ? {} : { created_by: userId })
+  };
+
+  const url = editId
+    ? `${SUPABASE_URL}/rest/v1/announcements?id=eq.${encodeURIComponent(editId)}`
+    : `${SUPABASE_URL}/rest/v1/announcements`;
+  const method = editId ? 'PATCH' : 'POST';
+
+  const res = await fetch(url, {
+    method,
+    headers: { ...getHeaders(true), 'Prefer': 'return=minimal' },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    return alert('Gagal menyimpan pengumuman: ' + (err.message || 'Periksa RLS'));
+  }
+  resetPengumumanForm();
+  await muatPengumuman();
+}
+
+async function hapusPengumuman(id) {
+  if (!canManageAnnouncements()) return;
+  if (!confirm('Hapus pengumuman ini?')) return;
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/announcements?id=eq.${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: getHeaders()
+  });
+  if (!res.ok) return alert('Gagal menghapus pengumuman.');
+  await muatPengumuman();
 }
 
 function isDansosAktif() {
@@ -791,7 +925,7 @@ async function cekSesi() {
   searchQuery = '';
   document.getElementById('searchWarga').value = '';
 
-  await muatTarifMaster();
+  await Promise.all([muatTarifMaster(), muatPengumuman()]);
 
   try {
     if (accessToken && userId) {
@@ -1079,7 +1213,7 @@ function renderDashboard() {
     const keluarEl = document.getElementById(`keluarPos${cap}`);
     const sisaEl = document.getElementById(`sisaPos${cap}`);
     if (keluarEl) keluarEl.innerText = formatRp(keluarPeriode[k]);
-    if (sisaEl) {
+    if (sisaEl && k !== 'denda') {
       const sisa = posPeriode[k] - keluarPeriode[k];
       sisaEl.innerText = `Sisa: ${formatRp(sisa)}`;
       sisaEl.style.color = sisa < 0 ? '#be123c' : '#64748b';
@@ -1206,7 +1340,6 @@ async function tambahTransaksi(e) {
         signatureUrl = await uploadSignatureToStorage(sigBlob);
       }
       if (!signatureUrl) {
-        // Fallback otomatis ke base64 bila bucket Storage belum dibuat
         signatureData = exportSignatureDataUrl();
       }
     }
